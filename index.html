@@ -92,6 +92,8 @@ svg.seal { --ink: #ff9418; width: 132px; height: auto; display: block; margin: 0
 .seal-ring text { font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif; font-weight: 700; font-size: 70px; fill: var(--ink); }
 .sealwrap span { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .24em; font-size: .68rem; }
 footer p { margin: 14px 0 0; }
+footer .count { margin-top: 10px; font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .3em; font-size: .6rem; font-variant-numeric: tabular-nums; opacity: .32; }
+footer .count:empty { display: none; }
 /* the intro */
 #intro { position: fixed; inset: 0; z-index: 100; background: #101114; cursor: pointer; transition: opacity .6s ease; }
 #intro::before { content: ""; position: absolute; inset: 0; opacity: .5; background:
@@ -218,6 +220,7 @@ footer p { margin: 14px 0 0; }
   </svg>
   <span>Made by spitmux</span></a>
   <p>Eshays is in development. A work of fiction.</p>
+  <p class="count" aria-label="Visitors"></p>
 </footer>
 </main>
 <script>
@@ -299,6 +302,18 @@ footer p { margin: 14px 0 0; }
   snd.addEventListener('click', () => { sound = !sound; snd.classList.toggle('on', sound); if (cur) cur.querySelector('video').muted = !sound; });
   const clock = document.querySelector('.clock'), tick = () => { const d = new Date(); clock.textContent = d.getHours() % 12 || 12; clock.textContent += ':' + String(d.getMinutes()).padStart(2, '0'); };
   tick(); setInterval(tick, 20000);
+})();
+
+// The visitor counter in the footer: each browser counts once, later visits only read the number. Only the live site counts.
+(() => {
+  const out = document.querySelector('footer .count'); if (!out) return;
+  const live = location.hostname === 'eshays.dev', key = live ? 'eshays.dev/visitors' : 'eshays-dev-test/probe';
+  let seen = false; try { seen = !!localStorage.getItem('eshays_seen'); } catch (e) {}
+  fetch('https://abacus.jasoncameron.dev/' + (live && !seen ? 'hit/' : 'get/') + key).then(r => r.ok ? r.json() : null).then(d => {
+    if (!d || !(d.value > 0)) return;
+    if (live && !seen) try { localStorage.setItem('eshays_seen', '1'); } catch (e) {}
+    out.textContent = String(d.value).padStart(6, '0') + ' visitors';
+  }).catch(() => {});
 })();
 </script>
 </body>
