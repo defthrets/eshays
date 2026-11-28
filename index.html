@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESHAYS - coming soon</title>
+<meta name="description" content="Eshays. Life as an eshay in Western Sydney: bomb the town, rack your paint, break into the train yard, leg it from the cops. Coming soon.">
+<meta property="og:title" content="ESHAYS - coming soon">
+<meta property="og:description" content="Life as an eshay in Western Sydney. Coming soon.">
+<meta property="og:image" content="https://defthrets.github.io/eshays/media/card.jpg">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#16181D">
+<link rel="icon" href="media/icon.png">
+<link rel="apple-touch-icon" href="media/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@700&text=%E3%80%90%E3%80%91%E3%82%A4%E3%82%B9%E3%83%83%E3%83%87%E3%83%88%E3%83%9C%E3%83%A9%E3%83%AC%E3%83%BC%E5%AE%9F%E8%A1%8C&display=swap" rel="stylesheet">
+<link rel="preload" href="media/logo.png" as="image">
+<link rel="preload" href="fonts/Anton-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<style>
+@font-face { font-family: Anton; src: url(fonts/Anton-Regular.ttf); font-display: swap; }
+@font-face { font-family: Oswald; src: url(fonts/Oswald-SemiBold.ttf); font-display: swap; }
+:root { --ink: #16181D; --line: #3A3E48; --bone: #F4F1EA; --dust: #B9B3A6; --amber: #FF9A38; --pink: #FF3FA4; --yellow: #FFD23F; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--ink); color: var(--bone); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+img, video { max-width: 100%; display: block; }
+.page { position: relative; min-height: 100svh; display: flex; flex-direction: column; overflow: hidden; }
+.page > img.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 40% 50%; }
+.page::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(22,24,29,.62), rgba(22,24,29,.35) 40%, rgba(22,24,29,.92)); }
+.mid { position: relative; z-index: 2; flex: 1; width: min(1100px, 100% - 32px); margin-inline: auto; display: grid; gap: 36px; align-items: center; padding: 56px 0 30px; grid-template-columns: 1fr; justify-items: center; text-align: center; }
+.tag { width: min(520px, 84vw, 44svh); filter: drop-shadow(0 6px 26px rgba(0,0,0,.65)); }
+.tag { margin-inline: auto; }
+h1 { font-family: Anton, Impact, sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: .05em; line-height: 1; margin: 22px 0 0; font-size: clamp(2.8rem, 11vw, 5.4rem); color: var(--yellow); text-shadow: 0 4px 0 #16181D; }
+.line { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .26em; font-size: clamp(.8rem, 2.6vw, 1rem); margin: 14px 0 0; color: var(--bone); }
+.sub { margin: 12px auto 0; max-width: 34ch; color: var(--bone); opacity: .9; font-size: 1.02rem; }
+.btns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; justify-content: center; }
+.btns:empty { display: none; }
+.btn { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .16em; font-size: .9rem; text-decoration: none; padding: 14px 22px; background: var(--pink); color: #16181D; border: 2px solid var(--pink); transition: transform .15s; }
+.btn:hover { transform: translateY(-2px); }
+.reels { position: relative; z-index: 2; display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 6px 20px 30px; scrollbar-width: none; }
+.reels::-webkit-scrollbar { display: none; }
+.reels::before, .reels::after { content: ""; flex: 1 0 0px; }
+.phone { position: relative; flex: 0 0 auto; margin: 0; width: min(210px, 58vw); scroll-snap-align: center; border: 8px solid #0c0d10; border-radius: 28px; overflow: hidden; box-shadow: 0 0 0 1px var(--line), 0 18px 44px rgba(0,0,0,.6); background: #000; }
+.phone video { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; }
+.phone figcaption { position: absolute; top: 0; left: 0; right: 0; padding: 10px 12px 22px; font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .16em; font-size: .7rem; background: linear-gradient(rgba(0,0,0,.75), transparent); pointer-events: none; text-align: center; }
+.stripe { position: relative; z-index: 2; background: var(--yellow); color: #16181D; overflow: hidden; white-space: nowrap; border-block: 3px solid #16181D; }
+.stripe div { display: inline-block; padding: 8px 0; font-family: Anton, sans-serif; text-transform: uppercase; letter-spacing: .14em; font-size: .95rem; animation: slide 30s linear infinite; }
+.stripe span { margin: 0 22px; }
+@keyframes slide { to { transform: translateX(-50%); } }
+footer { position: relative; z-index: 2; text-align: center; padding: 14px 16px 18px; font-size: .78rem; color: var(--dust); background: var(--ink); }
+
+/* the seal */
+footer { padding: 26px 16px 26px; }
+.sealwrap { display: inline-block; text-decoration: none; color: #ff9418; }
+svg.seal { --ink: #ff9418; width: 132px; height: auto; display: block; margin: 0 auto 6px; filter: drop-shadow(0 0 8px rgb(255 148 24 / .2)); }
+.seal-ring { transform-box: view-box; transform-origin: 512px 512px; animation: turn 26s linear infinite; }
+@keyframes turn { to { transform: rotate(360deg); } }
+.seal-ring text { font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif; font-weight: 700; font-size: 70px; fill: var(--ink); }
+.sealwrap span { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .24em; font-size: .68rem; }
+footer p { margin: 14px 0 0; }
+/* the intro */
+#intro { position: fixed; inset: 0; z-index: 100; background: #101114; cursor: pointer; transition: opacity .6s ease; }
+#intro::before { content: ""; position: absolute; inset: 0; opacity: .5; background:
+  repeating-linear-gradient(0deg, transparent 0 46px, rgba(0,0,0,.55) 46px 49px),
+  repeating-linear-gradient(90deg, rgba(255,255,255,.018) 0 110px, rgba(0,0,0,.12) 110px 113px), radial-gradient(ellipse at 50% 40%, #2a2d35, #101114 75%); }
+#intro canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#intro .soon { position: absolute; left: 0; right: 0; top: 66%; text-align: center; font-family: Anton, Impact, sans-serif; text-transform: uppercase; letter-spacing: .05em; font-size: clamp(2.8rem, 11vw, 5.4rem); line-height: 1; color: var(--yellow); text-shadow: 0 4px 0 #000; opacity: 0; transform: scale(1.7) rotate(-4deg); }
+#intro .soon.on { opacity: 1; transform: none; transition: transform .22s cubic-bezier(.2, 1.6, .4, 1), opacity .12s; }
+#intro .skip { position: absolute; bottom: 18px; left: 0; right: 0; text-align: center; font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .24em; font-size: .68rem; color: var(--dust); opacity: .7; }
+#intro.out { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .stripe div, .seal-ring { animation: none; } #intro { display: none; } }
+</style>
+</head>
+<body>
+<div id="intro" aria-hidden="true"><canvas></canvas><div class="soon">Coming soon</div><div class="skip">Tap to skip</div></div>
+<main class="page">
+  <img class="bg" src="media/hero.jpg" alt="A huge extinguisher tag reading ESHAYS high on a brick wall at sunset">
+  <div class="mid">
+    <div>
+      <img class="tag" src="media/logo.png" alt="ESHAYS">
+      <h1>Coming soon</h1>
+      <p class="line">Life as an eshay in Western Sydney</p>
+      <p class="sub">Bomb the town. Rack your paint. Break into the train yard. Leg it from the cops.</p>
+      <div class="btns" id="links"><a class="btn" href="https://www.instagram.com/eshays.dev/" target="_blank" rel="noopener">&#9654; Follow on Instagram</a></div>
+    </div>
+  </div>
+  <div class="reels" aria-label="Films from the game">
+    <figure class="phone"><video controls playsinline preload="none" poster="media/reel_showcase_poster.jpg"><source src="media/reel_showcase.mp4" type="video/mp4"></video><figcaption>The town</figcaption></figure>
+    <figure class="phone"><video controls playsinline preload="none" poster="media/reel_yard_poster.jpg"><source src="media/reel_yard.mp4" type="video/mp4"></video><figcaption>The yard</figcaption></figure>
+    <figure class="phone"><video controls playsinline preload="none" poster="media/reel_graffiti_poster.jpg"><source src="media/reel_graffiti.mp4" type="video/mp4"></video><figcaption>The walls</figcaption></figure>
+    <figure class="phone"><video controls playsinline preload="none" poster="media/reel_takeover_poster.jpg"><source src="media/reel_takeover.mp4" type="video/mp4"></video><figcaption>The takeover</figcaption></figure>
+    <figure class="phone"><video controls playsinline preload="none" poster="media/film_tall_poster.jpg"><source src="media/film_tall.mp4" type="video/mp4"></video><figcaption>The tunnel</figcaption></figure>
+    <figure class="phone"><video controls playsinline preload="none" poster="media/reel_river_poster.jpg"><source src="media/reel_river.mp4" type="video/mp4"></video><figcaption>The river</figcaption></figure>
+  </div>
+  <div class="stripe" aria-hidden="true"><div>
+    <span>Coming soon</span>&#9679;<span>Eshays</span>&#9679;<span>Coming soon</span>&#9679;<span>Eshays</span>&#9679;<span>Coming soon</span>&#9679;<span>Eshays</span>&#9679;<span>Coming soon</span>&#9679;<span>Eshays</span>&#9679;
+    <span>Coming soon</span>&#9679;<span>Eshays</span>&#9679;<span>Coming soon</span>&#9679;<span>Eshays</span>&#9679;<span>Coming soon</span>&#9679;<span>Eshays</span>&#9679;<span>Coming soon</span>&#9679;<span>Eshays</span>&#9679;
+  </div></div>
+  <footer>
+  <a class="sealwrap" href="https://spitmux.me/" target="_blank" rel="noopener" aria-label="Made by spitmux">
+<svg class="seal" viewBox="0 0 1200 1024" role="img" aria-label="Ratboy seal: a crying face ringed by rotating Japanese text">
+    <defs>
+      <path id="sx-ring" fill="none"
+            d="M 512 81 A 431 431 0 1 1 511.9 81" />
+      <clipPath id="sx-loop-cut">
+        <rect x="0" y="0" width="1200" height="443.5"/>
+      </clipPath>
+      <mask id="sx-ring-gap">
+        <rect x="0" y="0" width="1200" height="1024" fill="#fff"/>
+        <rect x="820" y="402" width="380" height="186" fill="#000"/>
+      </mask>
+    </defs>
+    <path d="M 996 560 A 486 486 0 1 1 991 430" fill="none" stroke="var(--ink)"
+          stroke-width="14" stroke-linecap="round" />
+    <g mask="url(#sx-ring-gap)">
+    <g class="seal-ring">
+      <text dominant-baseline="middle">
+        <textPath href="#sx-ring" startOffset="0" textLength="2708" lengthAdjust="spacing"
+        >&#x3010;&#x30E9;&#x30C3;&#x30C8;&#x30DC;&#x30FC;&#x30A4;&#x5B9F;&#x884C;&#x3011;&#x3010;&#x30C7;&#x30B9;&#x30EC;&#x30C3;&#x5B9F;&#x884C;&#x3011;&#x3010;&#x30E9;&#x30C3;&#x30C8;&#x30DC;&#x30FC;&#x30A4;&#x5B9F;&#x884C;&#x3011;&#x3010;&#x30C7;&#x30B9;&#x30EC;&#x30C3;&#x5B9F;&#x884C;&#x3011;</textPath>
+      </text>
+    </g>
+    </g>
+    <path d="M 879 560 A 370 370 0 0 1 143 480"
+          fill="none" stroke="var(--ink)" stroke-width="27" stroke-linecap="butt" />
+    <path d="M 145 455 A 370 370 0 0 1 873 430" clip-path="url(#sx-loop-cut)"
+          fill="none" stroke="var(--ink)" stroke-width="27" stroke-linecap="butt" />
+    <path d="M 141 430 L 1096 430 A 65 65 0 0 1 1096 560 L 866 560" fill="none" stroke="var(--ink)"
+          stroke-width="27" stroke-linejoin="round" stroke-linecap="butt" />
+    <g fill="none" stroke="var(--ink)" stroke-width="26" stroke-linecap="round"
+       stroke-linejoin="round">
+      <path d="M 316 762 L 708 762 A 196 140 0 0 0 316 762 Z" />
+    </g>
+    <g fill="var(--ink)">
+      <path d="M 382 486 C 348 548 300 584 243 592
+               C 300 620 360 586 382 486 Z" />
+      <path d="M 642 486 C 676 548 724 584 781 592
+               C 724 620 664 586 642 486 Z" />
+      <path transform="rotate(-8 243 663)"
+            d="M 248 615
+               C 260 635 270 652 270 668
+               A 27 27 0 0 1 216 668
+               C 218 650 228 633 248 615 Z" />
+      <path transform="rotate(8 781 663)"
+            d="M 776 615
+               C 764 635 754 652 754 668
+               A 27 27 0 0 0 808 668
+               C 806 650 796 633 776 615 Z" />
+    </g>
+  </svg>
+  <span>Made by spitmux</span></a>
+  <p>Eshays is in development. A work of fiction.</p>
+</footer>
+</main>
+<script>
+// The intro: the tag gets sprayed on a dark wall, runs a few drips, COMING SOON stamps in, and the wall fades to the page.
+(() => {
+  const el = document.getElementById('intro'); if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) { el && el.remove(); return; }
+  const cv = el.querySelector('canvas'), cx = cv.getContext('2d'), soon = el.querySelector('.soon');
+  const done = () => { if (el.classList.contains('out')) return; el.classList.add('out'); setTimeout(() => el.remove(), 700); };
+  el.addEventListener('click', done);
+  const logo = new Image(); logo.src = 'media/logo.png';
+  const fail = setTimeout(done, 6000);
+  logo.onload = () => { try {
+    const dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight;
+    if (W < 200 || H < 200) return done();
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    const lw = Math.round(Math.min(W * .86, 560, H * .9)), lh = Math.round(lw * logo.height / logo.width), lx = (W - lw) / 2, ly = Math.max(20, H * .38 - lh / 2);
+    soon.style.top = Math.min(H - 110, ly + lh + 96) + 'px';
+    const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * dpr)); c.height = Math.max(1, Math.round(h * dpr)); const x = c.getContext('2d'); x.scale(dpr, dpr); return [c, x]; };
+    const [mask, mx] = mk(lw, lh), [tmp, tx] = mk(lw, lh), [mist, sx] = mk(W, H);
+    // where the paint is, to hang the drips off it
+    tx.drawImage(logo, 0, 0, lw, lh);
+    const px = tx.getImageData(0, 0, tmp.width, tmp.height).data, drips = [];
+    for (const f of [.17, .34, .52, .71, .86]) {
+      const col = Math.round(f * tmp.width); let y = tmp.height - 1;
+      while (y > 0 && px[(y * tmp.width + col) * 4 + 3] < 200) y--;
+      if (y > tmp.height * .3) drips.push({ x: lx + col / dpr, y: ly + y / dpr - 2, len: 22 + Math.random() * 52, w: 3 + Math.random() * 2.5, d: Math.random() * .35 });
+    }
+    // the can's path: five sweeps across the tag, top to bottom, like filling it in
+    const rows = 5, R = lh / rows * .95, SPRAY = 1900, T0 = performance.now() + 250;
+    const at = u => { const r = Math.min(rows - 1, Math.floor(u * rows)), f = u * rows - r, e = f * f * (3 - 2 * f);
+      return [(r % 2 ? 1 - e : e) * (lw + R) - R / 2, (r + .5) * lh / rows + Math.sin(u * 40) * R * .12]; };
+    let last = 0, hissed = 0; const fix = +new URLSearchParams(location.search).get('t');   // ?t=1500 holds the intro at that moment (for stills)
+    if (fix) soon.style.transition = 'none';
+    const frame = now => {
+      if (!el.isConnected) return;
+      const t = fix || now - T0, u = Math.max(0, Math.min(1, t / SPRAY));
+      for (let k = last; k < u; k += .0025) {
+        const [x, y] = at(k), g = mx.createRadialGradient(x, y, 0, x, y, R);
+        g.addColorStop(0, 'rgba(255,255,255,.5)'); g.addColorStop(.55, 'rgba(255,255,255,.22)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+        mx.fillStyle = g; mx.fillRect(x - R, y - R, R * 2, R * 2);
+        for (let i = 0; i < 5; i++) { const a = Math.random() * 6.283, d = R * (.5 + Math.random() * 1.2), s = Math.random() * 1.5 + .4;
+          sx.fillStyle = 'rgba(244,241,234,' + (.05 + Math.random() * .16) + ')'; sx.beginPath(); sx.arc(lx + x + Math.cos(a) * d, ly + y + Math.sin(a) * d * .8, s, 0, 6.3); sx.fill(); }
+      }
+      last = u;
+      if (u >= 1) { mx.fillStyle = 'rgba(255,255,255,.2)'; mx.fillRect(0, 0, lw, lh); }
+      tx.globalCompositeOperation = 'source-over'; tx.clearRect(0, 0, lw, lh); tx.drawImage(logo, 0, 0, lw, lh);
+      tx.globalCompositeOperation = 'destination-in'; tx.drawImage(mask, 0, 0, lw, lh);
+      cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
+      cx.drawImage(mist, 0, 0, W, H); cx.drawImage(tmp, lx, ly, lw, lh);
+      if (u > 0 && u < 1) { const [x, y] = at(u), g = cx.createRadialGradient(lx + x, ly + y, 0, lx + x, ly + y, R * 1.3);
+        g.addColorStop(0, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); cx.fillStyle = g; cx.fillRect(lx + x - R * 1.3, ly + y - R * 1.3, R * 2.6, R * 2.6); }
+      cx.strokeStyle = '#fff'; cx.lineCap = 'round';
+      for (const d of drips) { const k = Math.max(0, Math.min(1, (t - SPRAY * .8 - d.d * 1000) / 900)); if (k <= 0) continue; const e = 1 - Math.pow(1 - k, 3);
+        cx.lineWidth = d.w; cx.beginPath(); cx.moveTo(d.x, d.y); cx.lineTo(d.x, d.y + d.len * e); cx.stroke();
+        cx.beginPath(); cx.arc(d.x, d.y + d.len * e, d.w * .75, 0, 6.3); cx.fillStyle = '#fff'; cx.fill(); }
+      if (t > SPRAY + 250 && !hissed) { hissed = 1; soon.classList.add('on'); }
+      if (fix) { clearTimeout(fail); return; }
+      if (t > SPRAY + 1500) { clearTimeout(fail); done(); return; }
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  } catch (e) { done(); } };
+  logo.onerror = done;
+})();
+const vids = [...document.querySelectorAll("video")];
+vids.forEach(v => v.addEventListener("play", () => vids.forEach(o => { if (o !== v) o.pause(); })));
+</script>
+</body>
+</html>
