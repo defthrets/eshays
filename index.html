@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ESHAYS - coming soon</title>
-<meta name="description" content="Eshays. The story of a young adlay and his mate Shayno as they traverse the landscape of a fictional Western Sydney town trying to make a name for themselves in the graffiti underworld whilst they are being targeted in the Prime Minister&#39;s latest citywide surveillance scheme. Coming soon.">
+<meta name="description" content="Eshays. The story of a young adlay and his mate Shayno as they traverse the landscape of a fictional Western Sydney town, Mt Blackrith. Trying to make a name for themselves in the graffiti underworld whilst they are being targeted in Prime Minister Almo&#39;s latest citywide surveillance scheme. Coming soon.">
 <meta property="og:title" content="ESHAYS - coming soon">
-<meta property="og:description" content="The story of a young adlay and his mate Shayno as they traverse the landscape of a fictional Western Sydney town trying to make a name for themselves in the graffiti underworld whilst they are being targeted in the Prime Minister&#39;s latest citywide surveillance scheme. Coming soon.">
+<meta property="og:description" content="The story of a young adlay and his mate Shayno as they traverse the landscape of a fictional Western Sydney town, Mt Blackrith. Trying to make a name for themselves in the graffiti underworld whilst they are being targeted in Prime Minister Almo&#39;s latest citywide surveillance scheme. Coming soon.">
 <meta property="og:image" content="https://eshays.dev/media/card.jpg">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#16181D">
@@ -29,13 +29,14 @@ img, video { max-width: 100%; display: block; }
 
 /* the train rolling past: the game's Tangara cars, with every graffiti picture the game has on their sides (media/train, made by
    tools/train_side.py and tools/make_train.py), stood up in perspective so the train comes out of the distance on the left and goes
-   past close on the right; the next track and its ballast in front of it, dusk behind. He stands still and watches it go. */
+   past close on the right; the next track and its ballast in front of it, dusk behind. He watches it go from a platform's height, so the
+   horizon is half way up and the city shows over the roofs. */
 #train { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; overflow: hidden; z-index: 0; pointer-events: none; --h: 600px;
-  background: linear-gradient(180deg, #1d1a3a 0%, #4a2f58 22%, #a4563f 44%, #e58f45 56%, #f7bd6a 61.6%, #141417 62%, #0d0d10 100%); }
+  background: linear-gradient(180deg, #1d1a3a 0%, #4a2f58 17%, #a4563f 35%, #e58f45 45%, #f7bd6a 49.7%, #141417 50%, #0d0d10 100%); }
 /* the city on the horizon behind the line: the tower, the bridge, the office towers at dusk (media/skyline.svg, tools/make_skyline.py) */
-#train .city { position: absolute; left: 56%; bottom: 38%; height: 50%; width: auto; max-width: none; transform: translateX(-50%); }
-#train .scene { position: absolute; inset: 0; perspective: 1200px; perspective-origin: 50% 62%; }
-#train .world { position: absolute; left: 50%; top: 31%; width: 0; height: 50%; transform-style: preserve-3d; transform: rotateY(-27deg); }
+#train .city { position: absolute; left: 56%; bottom: 50%; height: 30%; width: auto; max-width: none; transform: translateX(-50%); }
+#train .scene { position: absolute; inset: 0; perspective: 1200px; perspective-origin: 50% 50%; }
+#train .world { position: absolute; left: 50%; top: 36%; width: 0; height: 44%; transform-style: preserve-3d; transform: rotateY(-27deg); }
 #train .run { position: absolute; left: 0; top: 0; width: 0; height: 100%; transform-style: preserve-3d; }
 #train .run img { position: absolute; left: 0; top: 0; max-width: none; will-change: transform; }
 #train .floor { position: absolute; top: 100%; height: calc(var(--h) * 2.6); transform-origin: 0 0; transform: rotateX(90deg); background:
@@ -179,7 +180,7 @@ footer .count:empty { display: none; }
       <img class="tag" src="media/logo.png" alt="ESHAYS">
       <h1><i><b></b><u></u></i><img class="words" src="media/hud/soon.webp" alt="Coming soon"><img class="frame" src="media/hud/head.webp" alt=""></h1>
       <div class="panel" id="links" data-cols="26">
-        <p class="story" data-wrap data-lcd="The story of a young adlay and his mate Shayno as they traverse the landscape of a fictional Western Sydney town trying to make a name for themselves in the graffiti underworld whilst they are being targeted in the Prime Minister&#39;s latest citywide surveillance scheme."><span class="sr">The story of a young adlay and his mate Shayno as they traverse the landscape of a fictional Western Sydney town trying to make a name for themselves in the graffiti underworld whilst they are being targeted in the Prime Minister&#39;s latest citywide surveillance scheme.</span></p>
+        <p class="story" data-wrap data-lcd="The story of a young adlay and his mate Shayno as they traverse the landscape of a fictional Western Sydney town, Mt Blackrith. Trying to make a name for themselves in the graffiti underworld whilst they are being targeted in Prime Minister Almo&#39;s latest citywide surveillance scheme."><span class="sr">The story of a young adlay and his mate Shayno as they traverse the landscape of a fictional Western Sydney town, Mt Blackrith. Trying to make a name for themselves in the graffiti underworld whilst they are being targeted in Prime Minister Almo&#39;s latest citywide surveillance scheme.</span></p>
         <a class="row pick on" href="https://www.instagram.com/eshays.dev/" target="_blank" rel="noopener" data-lcd="> Follow on Instagram"><span class="sr">Follow on Instagram</span></a>
         <a class="row pick" href="mailto:eshaysdev@pm.me" data-lcd="Mail eshaysdev@pm.me"><span class="sr">Contact: eshaysdev@pm.me</span></a>
       </div>
@@ -369,7 +370,7 @@ footer .count:empty { display: none; }
   let W = 0, VH = 0, H = 0, TW = 0, far = 0, near = 0, x = 0, last = 0;
   const size = () => {
     const w = yard.clientWidth, vh = yard.clientHeight; if ((w === W && vh === VH) || vh < 50) return;
-    const h = Math.round(vh * .5), tw = Math.round(h * SHAPE); if (TW) x *= tw / TW;
+    const h = Math.round(vh * .44), tw = Math.round(h * SHAPE); if (TW) x *= tw / TW;
     W = w; VH = vh; H = h; TW = tw;
     // how far along the train the screen's two edges fall
     // (on a tall narrow screen it is turned less, or only its near end would show)
