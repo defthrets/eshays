@@ -730,6 +730,9 @@ fetch('media/train/train.json').then(r => r.json()).then(d => {
     const fl = document.querySelector(wide ? '.bag' : '.stripe') || document.querySelector('.stripe');
     let c = W * .16; if (wide && menu && dev) { const l = menu.getBoundingClientRect().right, r = dev.getBoundingClientRect().left; c = r - l > 250 ? (l + r) / 2 : Math.max(120, menu.getBoundingClientRect().left / 2); }
     base = Math.min(VH * (wide ? .9 : .94), fl ? fl.getBoundingClientRect().top - (wide ? 14 : 6) : VH);
+    const st = document.querySelector('.stripe'), sy = st ? st.getBoundingClientRect().top : VH, wl = window.wallTop ? window.wallTop() : 0;
+    if (wide && base < 110) { base = Math.min(VH * .94, sy - 6); c = W * .12; }                 // (the cards gone up off the screen: they stand by the stripe)
+    if (wl && sy > wl + 24) { base = wl + 5; c = W * (wide ? .12 : .16); }                     // (on the wall test's wall, while it is up)
     for (const t of things) {
       const k = t.k, eh = (wide ? .4 : .35) * k.mm, ew = eh * k.ar;       // (px to the mm)
       if (ew !== t.ew) { t.ew = ew; t.eh = eh; t.el.style.width = ew.toFixed(1) + 'px'; t.el.style.height = eh.toFixed(1) + 'px'; t.Lh = eh * (k.foot - k.com[1]); t.Wh = ew * k.half;
@@ -752,7 +755,10 @@ fetch('media/train/train.json').then(r => r.json()).then(d => {
   const spray = t => {                                                                 // out of the nozzle (or off the tip) in his hand, onto the train just past it
     const k = t.k, nx = t.Px, ny = t.Py, lift = t.touch ? 46 : k.does === 'draw' ? 0 : 12, hx2 = nx, hy2 = ny - lift;
     const from = t.hit || [hx2, hy2], d = Math.hypot(hx2 - from[0], hy2 - from[1]), steps = Math.max(1, Math.min(70, Math.ceil(d / k.step)));
-    for (let n = 1; n <= steps; n++) window.trainPaint && window.trainPaint(from[0] + (hx2 - from[0]) * n / steps, from[1] + (hy2 - from[1]) * n / steps, t.col, k.size, k.drip);
+    for (let n = 1; n <= steps; n++) {                                                  // (onto the brick wall where there is one in front: the wall test, not on the live page)
+      const X = from[0] + (hx2 - from[0]) * n / steps, Y = from[1] + (hy2 - from[1]) * n / steps;
+      (window.wallPaint && window.wallPaint(X, Y, t.col, k.size)) || (window.trainPaint && window.trainPaint(X, Y, t.col, k.size, k.drip));
+    }
     t.hit = [hx2, hy2];
     const big = .5;
     for (let n = 0; n < k.puff; n++) { const life = .13 + Math.random() * .08, j = 16 * big; puffs.push({ x: nx, y: ny, vx: (hx2 - nx + (Math.random() - .5) * j) / life, vy: (hy2 - ny + (Math.random() - .5) * j) / life, life, max: life, r: (2 + Math.random() * 2) * big, col: t.col }); }
