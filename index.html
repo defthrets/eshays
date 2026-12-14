@@ -73,19 +73,17 @@ img, video { max-width: 100%; display: block; }
   linear-gradient(90deg, rgba(10,8,14,.36), rgba(10,8,14,.08) 42%, rgba(10,8,14,0) 70%),
   linear-gradient(180deg, rgba(24,12,34,.34), rgba(20,12,10,.12) 34%, rgba(8,8,12,.5)); }
 
-/* The things by the line that can be picked up: the paint extinguisher, a can, a marker and a stubby (the game's own). The
-   first three paint the train where they are dragged (the paint goes onto the tiles and rolls away with them); let go, a
-   thing drops, bounces and tumbles back to its spot. The stubby is for throwing. */
+/* The things by the line that can be picked up: a can, a marker and a stubby (the game's own; the paint extinguisher
+   that began this was taken out again at his word). The can and the marker paint the train where they are dragged (the
+   paint goes onto the tiles and rolls away with them); let go, a thing drops, bounces and tumbles back to its spot. The
+   stubby is for throwing. */
 .grab { position: fixed; z-index: 5; left: 0; top: 0; cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none;
   will-change: transform; opacity: 0; pointer-events: none; transition: opacity .35s; }
 .grab.on { opacity: 1; pointer-events: auto; } .grab.held { cursor: grabbing; z-index: 6; } .grab.gone { opacity: 0; transition: none; pointer-events: none; }
 .grab::before { content: ""; position: absolute; inset: -10px -12px; }                 /* (a small thing is still easy to take hold of) */
 .grab img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; pointer-events: none; filter: drop-shadow(0 5px 7px rgba(0,0,0,.65)); -webkit-user-drag: none; }
-#ext { --paint: #FF3FA4; }
-#ext i { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
-#ext i { background: var(--paint); -webkit-mask: url(media/ext/drip.webp) 0 0 / 100% 100% no-repeat; mask: url(media/ext/drip.webp) 0 0 / 100% 100% no-repeat; }
-#ext span { position: absolute; left: 62%; bottom: 103%; transform: translateX(-50%); white-space: nowrap; font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .2em; font-size: .62rem; color: var(--gold); text-shadow: 0 1px 5px #000, 0 0 2px #000; animation: nudge 1.6s ease-in-out infinite; pointer-events: none; }
-.grabbed #ext span { display: none; }
+.grab span { position: absolute; left: 50%; bottom: 112%; transform: translateX(-50%); white-space: nowrap; font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .2em; font-size: .62rem; color: var(--gold); text-shadow: 0 1px 5px #000, 0 0 2px #000; animation: nudge 1.6s ease-in-out infinite; pointer-events: none; }
+.grabbed .grab span { display: none; }
 @keyframes nudge { 50% { transform: translate(-50%, -5px); } }
 #mist { position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
 /* the page, laid out like the game's menus: the tag, a heading on the health bar's steel, a panel of LCD lines */
@@ -218,14 +216,13 @@ footer .count:empty { display: none; }
 #intro .soon.on { opacity: 1; transform: translateX(-50%); transition: transform .22s cubic-bezier(.2, 1.6, .4, 1), opacity .12s; }
 #intro .skip { position: absolute; bottom: 18px; left: 0; right: 0; text-align: center; font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .24em; font-size: .68rem; color: var(--dust); opacity: .7; }
 #intro.out { opacity: 0; pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { #ext span, .bag .spin, .stripe div, .seal-ring, .bar .heart, .bar .glow { animation: none; } #intro { display: none; } h1 b { clip-path: none; animation: none !important; } h1 u { display: none; } }
+@media (prefers-reduced-motion: reduce) { .grab span, .bag .spin, .stripe div, .seal-ring, .bar .heart, .bar .glow { animation: none; } #intro { display: none; } h1 b { clip-path: none; animation: none !important; } h1 u { display: none; } }
 </style>
 </head>
 <body>
 <div id="intro" aria-hidden="true"><canvas></canvas><img class="soon" src="media/hud/soon.webp" alt=""><div class="skip">Tap to skip</div></div>
 <div id="train" aria-hidden="true"><div class="land"></div><img class="city" src="media/skyline.webp" alt=""><div class="scene"><div class="world"><div class="run"></div><div class="bed lay"></div><div class="rail lay r1"></div><div class="rail lay r2"></div><div class="rail lay r3"></div><div class="rail lay r4"></div><div class="wires lay"></div><div class="masts"></div></div></div></div>
 <canvas id="mist" aria-hidden="true"></canvas>
-<div id="ext" class="grab" aria-hidden="true"><img src="media/ext/ext.webp" alt="" draggable="false"><i></i><span>Grab it</span></div>
 <main class="page">
   <div class="mid">
     <div class="menu">
@@ -474,7 +471,27 @@ footer .count:empty { display: none; }
     const X = dx * PP / den, sc = PP / (PP - X * SIN), Y = dy / sc + VH / 2 - .36 * VH; if (Y < -.04 * H || Y > 1.04 * H) return null;
     const g = Math.round(x) - X, k = Math.floor(g / TW); return [k, ((k + 1) * TW - g) / TW * CW, Y / H * CH];
   };
-  window.trainHit = (cx, cy) => !!spot(cx, cy);
+  // Is there train at a screen point? A tile's picture is clear between cars and above a low roof, so its shape is read
+  // once, small, and asked (a tile not loaded yet counts as train).
+  const shapes = new Map(), SW = 128, SH = 48;
+  const solid = (k, cu, cv) => {
+    const i = ((start - k) % N + N) % N; let a = shapes.get(i);
+    if (!a) { const im = tiles.get(k); if (!im || !im.complete || !im.naturalWidth) return true;
+      try { const c = document.createElement('canvas'); c.width = SW; c.height = SH; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, SW, SH); a = g.getImageData(0, 0, SW, SH).data; } catch (_) { return true; }
+      shapes.set(i, a); if (shapes.size > 40) shapes.delete(shapes.keys().next().value); }
+    const u = Math.max(0, Math.min(SW - 1, Math.floor(cu / CW * SW))), v = Math.max(0, Math.min(SH - 1, Math.floor(cv / CH * SH)));
+    return a[(v * SW + u) * 4 + 3] > 90;
+  };
+  window.trainHit = (cx, cy) => { const at = spot(cx, cy); return !!at && solid(at[0], at[1], at[2]); };
+  // the nearest bit of train to a screen point, a little way in from its edge (for a thrown stubby); null if none within reach
+  window.trainAim = (cx, cy, reach) => {
+    for (let r = 0; r <= reach; r += 12) for (let q = 0, m = r ? 16 : 1; q < m; q++) {
+      const a = q / m * 6.2832 - 1.5708, c = Math.cos(a), sn = Math.sin(a), px = cx + c * r, py = cy + sn * r;
+      if (px < 8 || px > innerWidth - 8 || !window.trainHit(px, py)) continue;
+      return r && window.trainHit(px + c * 20, py + sn * 20) ? [px + c * 20, py + sn * 20] : [px, py];
+    }
+    return null;
+  };
   window.trainPaint = (cx, cy, col, size = 1, drip = .045) => {
     const at = spot(cx, cy); if (!at) return false;
     const [k, cu, cv] = at, R = RR * size * 2.8, tile = k => ((start - k) % N + N) % N;
@@ -680,32 +697,30 @@ fetch('media/train/train.json').then(r => r.json()).then(d => {
     out.textContent = String(d.value).padStart(6, '0') + ' visitors';
   }).catch(() => {});
 })();
-// The things by the line that can be picked up (he asked for the extinguisher, then "the spray can, the marker, the
-// stubby"): they stand in a row on the ground (between the menu and the reels on a wide screen, in a phone's clear view),
-// each only while nothing of the page is over its spot. A thing is held by its top (the extinguisher by the nozzle at its
-// hose's end) and hangs from the hand, swinging with every move of it: a pendulum, the weight at the thing's middle.
-//   the extinguisher: a fat line of paint, a new colour each time it is picked up
-//   the can: the same, finer, in its own dark red        the marker: a thin hard line that runs
-//   the stubby: thrown, it flies at the train and smashes there (beer down the side); a fresh one rolls in
+// The things by the line that can be picked up (he asked for a paint extinguisher, then "the spray can, the marker, the
+// stubby", then "remove the fire extinguisher"): they stand in a row on the ground (between the menu and the reels on a
+// wide screen, in a phone's clear view), each only while nothing of the page is over its spot. A thing is held by its top
+// and hangs from the hand, swinging with every move of it: a pendulum, the weight at the thing's middle.
+//   the can: a line of paint in its own dark red        the marker: a thin hard line that runs
+//   the stubby: thrown, it flies at the train and smashes there (beer down the side); a fresh one rolls in. Any throw
+//   that is not hopeless finds the train ("easier to throw and usually always hits the train unless it's a really bad throw").
 // Let go, a thing falls, bounces, and tumbles end over end back to where it stood.
 (() => {
-  const ext = document.getElementById('ext'), mist = document.getElementById('mist'); if (!ext || !mist || !window.PointerEvent) return;
+  const mist = document.getElementById('mist'); if (!mist || !window.PointerEvent) return;
   const pen = mist.getContext('2d'), root = document.documentElement, G = 2600;
-  const PAINTS = ['255,63,164', '240,240,232', '156,224,60', '70,190,255', '255,194,26', '205,210,218'];
-  // picture, its shape (wide / tall), how tall it really is in mm (they are drawn to one scale, he asked: the extinguisher
-  // sets it), where its weight is and where it is held (fractions of the picture), its foot, half its body's width (of the
+  // picture, its shape (wide / tall), how tall it really is in mm (they are drawn to one scale, he asked), where its weight is and where it is held (fractions of the picture), its foot, half its body's width (of the
   // picture's), where it stands along the row on a wide and a narrow screen, what it does
   const KINDS = [
-    { el: ext, ar: 235 / 528, mm: 600, com: [.626, .627], grip: [.702, .142], foot: .989, half: .25, at: [-52, 0], does: 'spray', size: 1, drip: .045, puff: 5, step: 5, cols: PAINTS },
-    { src: 'media/ext/can.webp', ar: .3542, mm: 200, com: [.5, .56], grip: [.5, .04], foot: 1, half: .46, at: [-4, 42], does: 'spray', size: .36, drip: .03, puff: 3, step: 2.5, cols: ['150,18,28'] },
-    { src: 'media/ext/marker.webp', ar: .135, mm: 142, com: [.5, .55], grip: [.5, .02], foot: 1, half: .5, at: [18, 62], does: 'draw', size: .15, drip: .15, puff: 0, step: 1.4, cols: ['12,12,14'] },
-    { src: 'media/ext/stubby.webp', ar: .3591, mm: 180, com: [.5, .6], grip: [.5, .05], foot: 1, half: .46, at: [40, 84], does: 'throw' },
+    { src: 'media/ext/can.webp', ar: .3542, mm: 200, com: [.5, .56], grip: [.5, .04], foot: 1, half: .46, at: [-34, 0], label: 'Grab it', does: 'spray', size: .36, drip: .03, puff: 3, step: 2.5, cols: ['150,18,28'] },
+    { src: 'media/ext/marker.webp', ar: .135, mm: 142, com: [.5, .55], grip: [.5, .02], foot: 1, half: .5, at: [0, 28], does: 'draw', size: .15, drip: .15, puff: 0, step: 1.4, cols: ['12,12,14'] },
+    { src: 'media/ext/stubby.webp', ar: .3591, mm: 180, com: [.5, .6], grip: [.5, .05], foot: 1, half: .46, at: [34, 56], does: 'throw' },
   ];
-  let after = ext;
+  let after = mist;
   const things = KINDS.map(k => {
-    let el = k.el; if (!el) { el = document.createElement('div'); el.className = 'grab'; el.setAttribute('aria-hidden', 'true'); const im = new Image(); im.alt = ''; im.draggable = false; im.src = k.src; el.appendChild(im); after.after(el); after = el; }
+    let el; { el = document.createElement('div'); el.className = 'grab'; el.setAttribute('aria-hidden', 'true'); const im = new Image(); im.alt = ''; im.draggable = false; im.src = k.src; el.appendChild(im);
+      if (k.label) { const sp = document.createElement('span'); sp.textContent = k.label; el.appendChild(sp); } after.after(el); after = el; }
     el.style.transformOrigin = k.com[0] * 100 + '% ' + k.com[1] * 100 + '%';
-    return { k, el, ew: 0, eh: 0, Lh: 0, Wh: 0, NX: 0, NY: 0, L: 1, REST: 0, hx: 0, px: 0, py: 0, a: 0, vx: 0, vy: 0, w: 0, tx: 0, ty: 0, Px: 0, Py: 0, qx: 0, qy: 0, sc: 1, mode: 'home', tm: 0, r0: 0, a0: 0, aT: 0, D: 0, T: 1, hit: null, paint: 0, col: k.cols ? k.cols[0] : '', touch: false };
+    return { k, el, ew: 0, eh: 0, Lh: 0, Wh: 0, NX: 0, NY: 0, L: 1, REST: 0, hx: 0, px: 0, py: 0, a: 0, vx: 0, vy: 0, w: 0, tx: 0, ty: 0, Px: 0, Py: 0, qx: 0, qy: 0, sc: 1, hvx: 0, hvy: 0, aim: null, fx: 0, fy: 0, mode: 'home', tm: 0, r0: 0, a0: 0, aT: 0, D: 0, T: 1, hit: null, paint: 0, col: k.cols ? k.cols[0] : '', touch: false };
   });
   let base = 0, going = false, last = 0, dpr = 1; const puffs = [];
   const reach = t => Math.abs(Math.cos(t.a)) * t.Lh + Math.abs(Math.sin(t.a)) * t.Wh;        // how far under its middle its lowest corner is
@@ -716,7 +731,7 @@ fetch('media/train/train.json').then(r => r.json()).then(d => {
     let c = W * .16; if (wide && menu && dev) { const l = menu.getBoundingClientRect().right, r = dev.getBoundingClientRect().left; c = r - l > 250 ? (l + r) / 2 : Math.max(120, menu.getBoundingClientRect().left / 2); }
     base = Math.min(VH * (wide ? .9 : .94), fl ? fl.getBoundingClientRect().top - (wide ? 14 : 6) : VH);
     for (const t of things) {
-      const k = t.k, eh = (wide ? 76 : 62) / KINDS[0].ar * k.mm / 600, ew = eh * k.ar;
+      const k = t.k, eh = (wide ? .4 : .35) * k.mm, ew = eh * k.ar;       // (px to the mm)
       if (ew !== t.ew) { t.ew = ew; t.eh = eh; t.el.style.width = ew.toFixed(1) + 'px'; t.el.style.height = eh.toFixed(1) + 'px'; t.Lh = eh * (k.foot - k.com[1]); t.Wh = ew * k.half;
         t.NX = (k.grip[0] - k.com[0]) * ew; t.NY = (k.grip[1] - k.com[1]) * eh; t.L = Math.hypot(t.NX, t.NY); t.REST = Math.atan2(-t.NY, -t.NX); }
       t.hx = c + k.at[wide ? 0 : 1];
@@ -735,11 +750,11 @@ fetch('media/train/train.json').then(r => r.json()).then(d => {
   const look = () => { place(); for (const t of things) if (t.mode === 'home') t.el.classList.toggle('on', clear(t)); };
   const fit = () => { dpr = Math.min(1.5, devicePixelRatio || 1); mist.width = Math.round(innerWidth * dpr); mist.height = Math.round(innerHeight * dpr); look(); };
   const spray = t => {                                                                 // out of the nozzle (or off the tip) in his hand, onto the train just past it
-    const k = t.k, nx = t.Px, ny = t.Py, lift = k.size === 1 ? t.eh * (t.touch ? .36 : .1) : t.touch ? 46 : k.does === 'draw' ? 0 : 12, hx2 = nx, hy2 = ny - lift;
+    const k = t.k, nx = t.Px, ny = t.Py, lift = t.touch ? 46 : k.does === 'draw' ? 0 : 12, hx2 = nx, hy2 = ny - lift;
     const from = t.hit || [hx2, hy2], d = Math.hypot(hx2 - from[0], hy2 - from[1]), steps = Math.max(1, Math.min(70, Math.ceil(d / k.step)));
     for (let n = 1; n <= steps; n++) window.trainPaint && window.trainPaint(from[0] + (hx2 - from[0]) * n / steps, from[1] + (hy2 - from[1]) * n / steps, t.col, k.size, k.drip);
     t.hit = [hx2, hy2];
-    const big = k.size === 1 ? 1 : .5;
+    const big = .5;
     for (let n = 0; n < k.puff; n++) { const life = .13 + Math.random() * .08, j = 16 * big; puffs.push({ x: nx, y: ny, vx: (hx2 - nx + (Math.random() - .5) * j) / life, vy: (hy2 - ny + (Math.random() - .5) * j) / life, life, max: life, r: (2 + Math.random() * 2) * big, col: t.col }); }
     if (k.puff) for (let n = 0; n < 2; n++) { const life = .2 + Math.random() * .2, q = Math.random() * 6.283, v = (20 + Math.random() * 70) * big; puffs.push({ x: hx2, y: hy2, vx: Math.cos(q) * v, vy: Math.sin(q) * v - 14, life, max: life, r: (4 + Math.random() * 4) * big, col: t.col }); }
   };
@@ -770,7 +785,8 @@ fetch('media/train/train.json').then(r => r.json()).then(d => {
   };
   const step = (t, dt) => {
     if (t.mode === 'held') {
-      const k = Math.min(1, dt * 26), h = dt / 2; t.Px += (t.tx - t.Px) * k; t.Py += (t.ty - t.Py) * k;
+      const k = Math.min(1, dt * 26), h = dt / 2, ax = t.Px, ay = t.Py, kv = Math.min(1, dt * 14); t.Px += (t.tx - t.Px) * k; t.Py += (t.ty - t.Py) * k;
+      t.hvx += ((t.Px - ax) / dt - t.hvx) * kv; t.hvy += ((t.Py - ay) / dt - t.hvy) * kv;       // how fast the hand itself is going (a throw is the hand's, not the swing's)
       for (let n = 0; n < 2; n++) {                                                             // the weight swings on, falls, and is held to its length from the hand
         const ox = t.px, oy = t.py, keep = 1 - 1.4 * h; t.px += (t.px - t.qx) * keep; t.py += (t.py - t.qy) * keep + G * h * h; t.qx = ox; t.qy = oy;
         const dx = t.px - t.Px, dy = t.py - t.Py, d = Math.hypot(dx, dy) || 1; t.px = t.Px + dx / d * t.L; t.py = t.Py + dy / d * t.L;
@@ -787,8 +803,10 @@ fetch('media/train/train.json').then(r => r.json()).then(d => {
         if (t.vy > 0) { if (t.vy < 230) home(t); else { t.vy = -t.vy * .4; t.vx *= .72; t.w = t.w * .4 + t.vx / t.Lh * .55 + (Math.random() - .5) * 3; } }
       }
     } else if (t.mode === 'fly') {                                                              // thrown: away from him, at the train, turning over
-      t.tm += dt; t.vy += G * .4 * dt; t.px += t.vx * dt * .75; t.py += t.vy * dt * .75; t.a += t.w * dt; t.sc = 1 - .5 * Math.min(1, t.tm / .4);
-      if (t.tm >= .4) {
+      t.tm += dt; t.a += t.w * dt; t.sc = 1 - .5 * Math.min(1, t.tm / .4);
+      if (t.aim) { const u = Math.min(1, t.tm / .4); t.px = t.fx + (t.aim[0] - t.fx) * u; t.py = t.fy + (t.aim[1] - t.fy) * u - 46 * Math.sin(u * 3.1416); if (u >= 1) smash(t, true); }
+      else { t.vy += G * .4 * dt; t.px += t.vx * dt * .75; t.py += t.vy * dt * .75; }
+      if (t.mode === 'fly' && t.tm >= .4) {
         if (window.trainHit && window.trainHit(t.px, t.py)) smash(t, true);
         else if (t.py >= base - t.eh * .5) smash(t, false);
         else if (t.tm > 4 || t.px < -80 || t.px > innerWidth + 80) { t.el.classList.remove('on'); t.el.classList.add('gone'); t.mode = 'gone'; t.tm = 0; }
@@ -820,23 +838,29 @@ fetch('media/train/train.json').then(r => r.json()).then(d => {
     const drop = () => {
       if (t.mode !== 'held') return; removeEventListener('pointermove', move); removeEventListener('pointerup', drop); removeEventListener('pointercancel', drop);
       t.el.classList.remove('held'); t.hit = null; place();
+      if (t.k.does === 'throw' && Math.hypot(t.hvx, t.hvy) > Math.hypot(t.vx, t.vy)) { t.vx = t.hvx; t.vy = t.hvy; }
       t.vx = Math.max(-1500, Math.min(1500, t.vx)); t.vy = Math.max(-1700, Math.min(1500, t.vy)); t.w = Math.max(-14, Math.min(14, t.w));
-      if (t.k.does === 'throw' && Math.hypot(t.vx, t.vy) > 300) { t.mode = 'fly'; t.tm = 0; if (Math.abs(t.w) < 5) t.w = t.vx < 0 ? -9 : 9; }
+      // a throw: the hand moving at all and not straight at the ground. It goes for the train nearest to where it was sent.
+      const sp = Math.hypot(t.vx, t.vy);
+      if (t.k.does === 'throw' && sp > 110 && !(t.vy > 0 && t.vy > Math.abs(t.vx) * 1.6)) {
+        t.mode = 'fly'; t.tm = 0; t.fx = t.px; t.fy = t.py; if (Math.abs(t.w) < 5) t.w = t.vx < 0 ? -9 : 9;
+        t.aim = window.trainAim ? window.trainAim(t.px + t.vx * .3, t.py + t.vy * .3 - 20, Math.max(innerWidth, innerHeight) * .45) : null;
+      }
       else t.mode = 'fall';
     };
     t.el.addEventListener('pointerdown', e => {
       if (e.button || t.mode === 'gone' || t.mode === 'fly') return; e.preventDefault(); try { t.el.setPointerCapture(e.pointerId); } catch (_) {}
       place();
-      if (t.mode === 'home' && t.k.cols) { t.col = t.k.cols[t.paint++ % t.k.cols.length]; if (t.el === ext) ext.style.setProperty('--paint', 'rgb(' + t.col + ')'); }
+      if (t.mode === 'home' && t.k.cols) t.col = t.k.cols[t.paint++ % t.k.cols.length];
       const c = Math.cos(t.a), n = Math.sin(t.a); t.Px = t.px + t.NX * c - t.NY * n; t.Py = t.py + t.NX * n + t.NY * c; t.qx = t.px; t.qy = t.py;   // its top, where it is now: it comes to the hand
-      t.mode = 'held'; t.sc = 1; t.touch = e.pointerType === 'touch'; t.el.classList.add('held', 'on'); root.classList.add('grabbed'); t.tx = e.clientX; t.ty = e.clientY; t.vx = t.vy = 0; t.hit = null;
+      t.mode = 'held'; t.sc = 1; t.touch = e.pointerType === 'touch'; t.el.classList.add('held', 'on'); root.classList.add('grabbed'); t.tx = e.clientX; t.ty = e.clientY; t.vx = t.vy = t.hvx = t.hvy = 0; t.hit = null;
       addEventListener('pointermove', move); addEventListener('pointerup', drop); addEventListener('pointercancel', drop); go();
     });
     t.el.addEventListener('dragstart', e => e.preventDefault());
   }
   let asked = false; const ask = () => { if (!asked) { asked = true; requestAnimationFrame(() => { asked = false; look(); }); } };
   addEventListener('scroll', ask, { passive: true }); addEventListener('resize', fit); setInterval(look, 600);
-  ext.style.setProperty('--paint', 'rgb(' + things[0].col + ')'); fit();
+  fit();
 })();
 </script>
 </body>
