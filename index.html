@@ -1043,7 +1043,7 @@ fetch('media/train/train.json').then(r => r.json()).then(d => {
   const look = () => { place(); for (const t of things) if (t.mode === 'home') { t.el.classList.toggle('on', clear(t)); draw(t); } };
   const fit = () => { dpr = Math.min(1.5, devicePixelRatio || 1); mist.width = Math.round(innerWidth * dpr); mist.height = Math.round(innerHeight * dpr); look(); };
   const spray = t => {                                                                 // out of the nozzle (or off the tip) in his hand, onto the train just past it
-    const k = t.k, nx = t.Px, ny = t.Py, lift = t.touch ? 46 : k.does === 'draw' ? 0 : 12, hx2 = nx, hy2 = ny - lift;
+    const k = t.k, nx = t.Px, ny = t.Py, hx2 = t.tx, hy2 = t.ty;                        // (the paint lands right under the finger or the pointer, not above it: "spray from the actual finger point")
     const from = t.hit || [hx2, hy2], d = Math.hypot(hx2 - from[0], hy2 - from[1]), steps = Math.max(1, Math.min(70, Math.ceil(d / k.step)));
     let onTrain = false;
     for (let n = 1; n <= steps; n++) {                                                  // (onto the brick wall where it is in front, else the train)
@@ -1121,7 +1121,7 @@ fetch('media/train/train.json').then(r => r.json()).then(d => {
   const step = (t, dt) => {
     if (t.mode === 'held') {
       // (a can or a marker in the hand only sways a little: "make the physics on the can much less, only subtly, same with marker"; the stubby still swings free)
-      const tool = t.k.does !== 'throw', k = Math.min(1, dt * 26), h = dt / 2, ax = t.Px, ay = t.Py, kv = Math.min(1, dt * 14); t.Px += (t.tx - t.Px) * k; t.Py += (t.ty - t.Py) * k;
+      const tool = t.k.does !== 'throw', k = tool && t.on ? 1 : Math.min(1, dt * 26), h = dt / 2, ax = t.Px, ay = t.Py, kv = Math.min(1, dt * 14); t.Px += (t.tx - t.Px) * k; t.Py += (t.ty - t.Py) * k;
       t.hvx += ((t.Px - ax) / dt - t.hvx) * kv; t.hvy += ((t.Py - ay) / dt - t.hvy) * kv;       // how fast the hand itself is going (a throw is the hand's, not the swing's)
       for (let n = 0; n < 2; n++) {                                                             // the weight swings on, falls, and is held to its length from the hand
         const ox = t.px, oy = t.py, keep = 1 - (tool ? 9 : 1.4) * h; t.px += (t.px - t.qx) * keep; t.py += (t.py - t.qy) * keep + G * h * h; t.qx = ox; t.qy = oy;
