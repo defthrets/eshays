@@ -38,6 +38,9 @@ img, video { max-width: 100%; display: block; }
    Wide screens: the towers and Opera House stand in the gap between the menu and the phone. Narrow ones: the whole city fits across. */
 #train .city { position: absolute; left: 56%; bottom: 59.5%; height: 23%; width: auto; max-width: none; transform: translateX(-40%); }
 @media (max-width: 899px) { #train .city { left: 50%; bottom: 61%; width: 116vw; height: auto; transform: translateX(-50%); } }
+/* the dark land the city stands on, down to the horizon: without it the city floats wherever a gap between trains shows under it */
+#train .land { position: absolute; left: 0; right: 0; bottom: 50%; height: 10.4%; background: linear-gradient(180deg, #000, #08080a); }
+@media (max-width: 899px) { #train .land { height: 11.7%; } }
 #train .scene { position: absolute; inset: 0; perspective: 1200px; perspective-origin: 50% 50%; }
 #train .world { position: absolute; left: 50%; top: 36%; width: 0; height: 44%; transform-style: preserve-3d; transform: rotateY(-27deg); }
 #train .run { position: absolute; left: 0; top: 0; width: 0; height: 100%; transform-style: preserve-3d; }
@@ -179,7 +182,7 @@ footer .count:empty { display: none; }
 </head>
 <body>
 <div id="intro" aria-hidden="true"><canvas></canvas><img class="soon" src="media/hud/soon.webp" alt=""><div class="skip">Tap to skip</div></div>
-<div id="train" aria-hidden="true"><img class="city" src="media/skyline.webp" alt=""><div class="scene"><div class="world"><div class="run"></div><div class="floor"></div></div></div></div>
+<div id="train" aria-hidden="true"><div class="land"></div><img class="city" src="media/skyline.webp" alt=""><div class="scene"><div class="world"><div class="run"></div><div class="floor"></div></div></div></div>
 <main class="page">
   <div class="chip" aria-hidden="true"><span class="hudclock">5:02 PM</span></div>
   <div class="mid">
