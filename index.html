@@ -73,19 +73,21 @@ img, video { max-width: 100%; display: block; }
   linear-gradient(90deg, rgba(10,8,14,.36), rgba(10,8,14,.08) 42%, rgba(10,8,14,0) 70%),
   linear-gradient(180deg, rgba(24,12,34,.34), rgba(20,12,10,.12) 34%, rgba(8,8,12,.5)); }
 
-/* The paint extinguisher: the game's own, stood on the ground by the line. Picked up, it sprays the train wherever it is
-   dragged (the paint goes onto the tiles and rolls away with them); let go, it drops, bounces and tumbles back to its spot. */
-#ext { position: fixed; z-index: 5; left: 0; top: 0; --ew: 68px; width: var(--ew); height: calc(var(--ew) * 528 / 235); --paint: #FF3FA4; cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none;
-  transform-origin: 62.6% 62.7%; will-change: transform; opacity: 0; pointer-events: none; transition: opacity .35s; }
-#ext.on { opacity: 1; pointer-events: auto; } #ext.held { cursor: grabbing; }
-#ext img, #ext i { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
-#ext img { max-width: none; filter: drop-shadow(0 5px 7px rgba(0,0,0,.65)); -webkit-user-drag: none; }
+/* The things by the line that can be picked up: the paint extinguisher, a can, a marker and a stubby (the game's own). The
+   first three paint the train where they are dragged (the paint goes onto the tiles and rolls away with them); let go, a
+   thing drops, bounces and tumbles back to its spot. The stubby is for throwing. */
+.grab { position: fixed; z-index: 5; left: 0; top: 0; cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none;
+  will-change: transform; opacity: 0; pointer-events: none; transition: opacity .35s; }
+.grab.on { opacity: 1; pointer-events: auto; } .grab.held { cursor: grabbing; z-index: 6; } .grab.gone { opacity: 0; transition: none; pointer-events: none; }
+.grab::before { content: ""; position: absolute; inset: -10px -12px; }                 /* (a small thing is still easy to take hold of) */
+.grab img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; pointer-events: none; filter: drop-shadow(0 5px 7px rgba(0,0,0,.65)); -webkit-user-drag: none; }
+#ext { --paint: #FF3FA4; }
+#ext i { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
 #ext i { background: var(--paint); -webkit-mask: url(media/ext/drip.webp) 0 0 / 100% 100% no-repeat; mask: url(media/ext/drip.webp) 0 0 / 100% 100% no-repeat; }
 #ext span { position: absolute; left: 62%; bottom: 103%; transform: translateX(-50%); white-space: nowrap; font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .2em; font-size: .62rem; color: var(--gold); text-shadow: 0 1px 5px #000, 0 0 2px #000; animation: nudge 1.6s ease-in-out infinite; pointer-events: none; }
-#ext.used span { display: none; }
+.grabbed #ext span { display: none; }
 @keyframes nudge { 50% { transform: translate(-50%, -5px); } }
 #mist { position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
-@media (max-width: 899px) { #ext { --ew: 58px; } }
 /* the page, laid out like the game's menus: the tag, a heading on the health bar's steel, a panel of LCD lines */
 .page { position: relative; z-index: 1; min-height: 100svh; display: flex; flex-direction: column; overflow: hidden; }
 .mid { position: relative; flex: 1; width: min(1120px, 100% - 28px); margin-inline: auto; display: grid; gap: 34px; align-items: center; padding: 58px 0 30px; grid-template-columns: 1fr; justify-items: center; }
@@ -120,16 +122,16 @@ html:not(.lcd-on) .row > .sr, html:not(.lcd-on) .story > .sr { position: static;
 /* what he carries: the game's own models, turned on the spot (tools/gear_spin.py renders them, make_gear.py joins the frames) */
 .bag { grid-column: 1 / -1; width: 100%; }
 .bag h2 { margin: 0 0 6px; font: inherit; font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .3em; font-size: .78rem; color: var(--gold); text-align: center; text-shadow: 0 2px 8px rgba(0,0,0,.9), 0 0 2px #000; }
-.bag ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px 12px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.bag ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px 10px; grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .bag li { display: flex; align-items: center; gap: 8px; border-style: solid; border-color: transparent; border-width: 20px 20px 32px 20px; border-image: url(media/hud/panel.webp) 80 80 130 80 fill / 20px 20px 32px 20px; padding: 2px 4px 0 0; }
 .bag .pod { flex: none; --gw: 74px; width: var(--gw); background: radial-gradient(ellipse at 50% 56%, rgba(255,154,56,.2), rgba(255,154,56,0) 68%); }
 .bag .spin { display: block; width: var(--gw); aspect-ratio: 200 / 264; background: var(--pic) 0 0 / calc(var(--gw) * 24) 100% no-repeat; animation: gearspin 3.4s steps(24) infinite; }
-.bag li:nth-child(2) .spin { animation-delay: -.9s; } .bag li:nth-child(3) .spin { animation-delay: -1.8s; } .bag li:nth-child(4) .spin { animation-delay: -2.6s; }
+.bag li:nth-child(2) .spin { animation-delay: -.9s; } .bag li:nth-child(3) .spin { animation-delay: -1.8s; } .bag li:nth-child(4) .spin { animation-delay: -2.6s; } .bag li:nth-child(5) .spin { animation-delay: -1.3s; }
 @keyframes gearspin { to { background-position: calc(var(--gw) * -24) 0; } }
 .bag b { display: block; font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .16em; font-size: .86rem; color: var(--gold); }
 .bag p { margin: 3px 0 0; font-family: Oswald, sans-serif; font-size: .72rem; line-height: 1.38; letter-spacing: .03em; color: var(--bone); opacity: .86; }
 @media (max-width: 899px) { .bag { width: min(500px, 100%); } .bag ul { grid-template-columns: 1fr; } .bag .pod { --gw: 66px; } }
-@media (min-width: 900px) and (max-width: 1099px) { .bag ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 900px) and (max-width: 1299px) { .bag ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 /* on a phone, a clear screen's height after the reels, so the train can be watched with nothing over it */
 .view { height: 0; }
 @media (max-width: 899px) { .view { height: 100svh; } }
@@ -223,7 +225,7 @@ footer .count:empty { display: none; }
 <div id="intro" aria-hidden="true"><canvas></canvas><img class="soon" src="media/hud/soon.webp" alt=""><div class="skip">Tap to skip</div></div>
 <div id="train" aria-hidden="true"><div class="land"></div><img class="city" src="media/skyline.webp" alt=""><div class="scene"><div class="world"><div class="run"></div><div class="bed lay"></div><div class="rail lay r1"></div><div class="rail lay r2"></div><div class="rail lay r3"></div><div class="rail lay r4"></div><div class="wires lay"></div><div class="masts"></div></div></div></div>
 <canvas id="mist" aria-hidden="true"></canvas>
-<div id="ext" aria-hidden="true"><img src="media/ext/ext.webp" alt="" draggable="false"><i></i><span>Grab it</span></div>
+<div id="ext" class="grab" aria-hidden="true"><img src="media/ext/ext.webp" alt="" draggable="false"><i></i><span>Grab it</span></div>
 <main class="page">
   <div class="mid">
     <div class="menu">
@@ -285,6 +287,7 @@ footer .count:empty { display: none; }
         <li><span class="pod"><i class="spin" style="--pic:url(media/gear/smokes.webp)"></i></span><div><b>Smokes</b><p>Tripple Happiness, king size. Light up for a stat boost. Mum thinks you quit.</p></div></li>
         <li><span class="pod"><i class="spin" style="--pic:url(media/gear/can.webp)"></i></span><div><b>Can</b><p>One can gets you some tags, a couple more and you&#39;ve got yourself enough to do some burners. Do not inhale too much.</p></div></li>
         <li><span class="pod"><i class="spin" style="--pic:url(media/gear/marker.webp)"></i></span><div><b>Marker</b><p>Fat tip, never dries. For bus seats, bin lids and anywhere a can is too loud. Leaks in the bag, every time.</p></div></li>
+        <li><span class="pod"><i class="spin" style="--pic:url(media/gear/bong.webp)"></i></span><div><b>Bueg</b><p>Does nothing besides some visual and audio effects. Counterproductive, but hell, it&#39;s fun.</p></div></li>
       </ul>
     </section>
   </div>
@@ -442,17 +445,19 @@ footer .count:empty { display: none; }
     if (coats.size > 12) for (const [j, o] of coats) if (!o.isConnected && j !== i) { coats.delete(j); break; }
     return c;
   };
-  const brush = col => {
-    let b = brushes.get(col); if (b) return b;
-    const r = Math.ceil(RR); b = document.createElement('canvas'); b.width = b.height = r * 2; const g = b.getContext('2d'), f = g.createRadialGradient(r, r, 0, r, r, r);
-    f.addColorStop(0, 'rgba(' + col + ',.62)'); f.addColorStop(.55, 'rgba(' + col + ',.4)'); f.addColorStop(1, 'rgba(' + col + ',0)');
-    g.fillStyle = f; g.fillRect(0, 0, r * 2, r * 2); brushes.set(col, b); return b;
+  // (size 1 is the extinguisher's fat line; a can's is under half that, a marker's a sixth and hard-edged)
+  const brush = (col, size) => {
+    const key = col + '/' + size; let b = brushes.get(key); if (b) return b;
+    const rr = RR * size, r = Math.max(2, Math.ceil(rr)), hard = size < .3; b = document.createElement('canvas'); b.width = b.height = r * 2; const g = b.getContext('2d'), f = g.createRadialGradient(r, r, 0, r, r, rr);
+    if (hard) { f.addColorStop(0, 'rgba(' + col + ',.96)'); f.addColorStop(.72, 'rgba(' + col + ',.92)'); f.addColorStop(1, 'rgba(' + col + ',0)'); }
+    else { f.addColorStop(0, 'rgba(' + col + ',.62)'); f.addColorStop(.55, 'rgba(' + col + ',.4)'); f.addColorStop(1, 'rgba(' + col + ',0)'); }
+    g.fillStyle = f; g.fillRect(0, 0, r * 2, r * 2); brushes.set(key, b); return b;
   };
-  const stamp = (i, cu, cv, col) => {
-    const c = coat(i), g = c.pen, b = brush(col); g.drawImage(b, cu - b.width / 2, cv - b.height / 2);
-    g.fillStyle = 'rgba(' + col + ',.55)';
-    for (let f = 0; f < 4; f++) { const a = Math.random() * 6.283, d = RR * (.7 + 2 * Math.random() * Math.random()), r = .5 + Math.random() * 1.5; g.beginPath(); g.arc(cu + Math.cos(a) * d, cv + Math.sin(a) * d * .8, r, 0, 6.283); g.fill(); }
-    if (Math.random() < .045) drips.push({ c, x: cu + (Math.random() - .5) * RR, y: cv + RR * .35, w: 1.4 + Math.random() * 2.4, left: 14 + Math.random() * 90, v: 46 + Math.random() * 50, col });
+  const stamp = (i, cu, cv, col, size, drip) => {
+    const c = coat(i), g = c.pen, b = brush(col, size), rr = RR * size; g.drawImage(b, cu - b.width / 2, cv - b.height / 2);
+    if (size >= .3) { g.fillStyle = 'rgba(' + col + ',.55)';
+      for (let f = 0; f < (size > .7 ? 4 : 2); f++) { const a = Math.random() * 6.283, d = rr * (.7 + 2 * Math.random() * Math.random()), r = (.5 + Math.random() * 1.5) * Math.min(1, size + .3); g.beginPath(); g.arc(cu + Math.cos(a) * d, cv + Math.sin(a) * d * .8, r, 0, 6.283); g.fill(); } }
+    if (Math.random() < drip) drips.push({ c, x: cu + (Math.random() - .5) * rr, y: cv + rr * .35, w: size < .3 ? 1 + Math.random() * 1.1 : (1.4 + Math.random() * 2.4) * Math.max(.55, size), left: size < .3 ? 24 + Math.random() * 110 : 14 + Math.random() * 90, v: 46 + Math.random() * 50, col });
   };
   const run_drips = dt => {
     for (let n = drips.length - 1; n >= 0; n--) {
@@ -462,14 +467,19 @@ footer .count:empty { display: none; }
       if (d.left <= .05 || d.y > CH) drips.splice(n, 1);
     }
   };
-  // a screen point, to the spot on the train's side behind it (the scene's own perspective, undone); false off the train
-  window.trainPaint = (cx, cy, col) => {
-    if (!TW) return false;
-    const box = yard.getBoundingClientRect(), dx = cx - box.left - W / 2, dy = cy - box.top - VH / 2, den = COS * PP + dx * SIN; if (den < 1) return false;
-    const X = dx * PP / den, sc = PP / (PP - X * SIN), Y = dy / sc + VH / 2 - .36 * VH; if (Y < -.04 * H || Y > 1.04 * H) return false;
-    const g = Math.round(x) - X, k = Math.floor(g / TW), u = (k + 1) * TW - g, cu = u / TW * CW, cv = Y / H * CH, R = RR * 2.8, tile = k => ((start - k) % N + N) % N;
-    stamp(tile(k), cu, cv, col);
-    if (cu < R) stamp(tile(k + 1), cu + CW, cv, col); else if (cu > CW - R) stamp(tile(k - 1), cu - CW, cv, col);
+  // a screen point, to the spot on the train's side behind it (the scene's own perspective, undone); null off the train
+  const spot = (cx, cy) => {
+    if (!TW) return null;
+    const box = yard.getBoundingClientRect(), dx = cx - box.left - W / 2, dy = cy - box.top - VH / 2, den = COS * PP + dx * SIN; if (den < 1) return null;
+    const X = dx * PP / den, sc = PP / (PP - X * SIN), Y = dy / sc + VH / 2 - .36 * VH; if (Y < -.04 * H || Y > 1.04 * H) return null;
+    const g = Math.round(x) - X, k = Math.floor(g / TW); return [k, ((k + 1) * TW - g) / TW * CW, Y / H * CH];
+  };
+  window.trainHit = (cx, cy) => !!spot(cx, cy);
+  window.trainPaint = (cx, cy, col, size = 1, drip = .045) => {
+    const at = spot(cx, cy); if (!at) return false;
+    const [k, cu, cv] = at, R = RR * size * 2.8, tile = k => ((start - k) % N + N) % N;
+    stamp(tile(k), cu, cv, col, size, drip);
+    if (cu < R) stamp(tile(k + 1), cu + CW, cv, col, size, drip); else if (cu > CW - R) stamp(tile(k - 1), cu - CW, cv, col, size, drip);
     if (still) { run_drips(3); lay(); }
     return true;
   };
@@ -493,7 +503,7 @@ footer .count:empty { display: none; }
     tiles.forEach(im => im.remove()); tiles.clear(); faces.forEach(im => im.remove()); faces.clear(); hung.forEach(c => c.remove()); hung.clear();
   };
   const lay = () => {
-    const k0 = Math.floor((x - near) / TW), k1 = Math.floor((x + far) / TW) + 1;   // one more at the far end, loading before it shows
+    const k0 = Math.floor((x - near) / TW) - 1, k1 = Math.floor((x + far) / TW) + 1;   // one more at each end, loading before it shows (cars come in at the near end)
     for (const [k, im] of tiles) if (k < k0 || k > k1) { im.remove(); tiles.delete(k); }
     for (const [key, im] of faces) if (im.k < k0 || im.k > k1 + 2) { im.remove(); faces.delete(key); }
     const sc = TW / 2048;
@@ -528,7 +538,7 @@ footer .count:empty { display: none; }
   };
   const frame = now => {
     const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
-    x += ROLL * H * dt;                                   // about ten kilometres an hour
+    x -= ROLL * H * dt;                                   // about ten kilometres an hour, away up the line (he asked for it turned round)
     if (drips.length) run_drips(dt);
     lay(); requestAnimationFrame(frame);
   };
@@ -670,111 +680,163 @@ fetch('media/train/train.json').then(r => r.json()).then(d => {
     out.textContent = String(d.value).padStart(6, '0') + ' visitors';
   }).catch(() => {});
 })();
-// The paint extinguisher. At rest it stands on the ground by the line (above the bag's cards on a wide screen, on the
-// stripe's edge in a phone's clear view), and only where nothing of the page is over that spot. Picked up, it is held
-// by the nozzle at the hose's end: the canister hangs from the hand and swings with every move of it (a pendulum, its
-// weight at the canister's middle), and the paint lands where the nozzle is, on the train if the train is there.
-// Let go, it falls, bounces, and tumbles end over end back to where it stood.
+// The things by the line that can be picked up (he asked for the extinguisher, then "the spray can, the marker, the
+// stubby"): they stand in a row on the ground (between the menu and the reels on a wide screen, in a phone's clear view),
+// each only while nothing of the page is over its spot. A thing is held by its top (the extinguisher by the nozzle at its
+// hose's end) and hangs from the hand, swinging with every move of it: a pendulum, the weight at the thing's middle.
+//   the extinguisher: a fat line of paint, a new colour each time it is picked up
+//   the can: the same, finer, in its own dark red        the marker: a thin hard line that runs
+//   the stubby: thrown, it flies at the train and smashes there (beer down the side); a fresh one rolls in
+// Let go, a thing falls, bounces, and tumbles end over end back to where it stood.
 (() => {
   const ext = document.getElementById('ext'), mist = document.getElementById('mist'); if (!ext || !mist || !window.PointerEvent) return;
-  const pen = mist.getContext('2d'), root = document.documentElement;
+  const pen = mist.getContext('2d'), root = document.documentElement, G = 2600;
   const PAINTS = ['255,63,164', '240,240,232', '156,224,60', '70,190,255', '255,194,26', '205,210,218'];
-  const G = 2600, floorOf = () => document.querySelector(innerWidth < 900 ? '.stripe' : '.bag') || document.querySelector('.stripe');
-  let ew = 58, eh = 130, Lh = 47, Wh = 14, hx = 0, base = 0, px = 0, py = 0, a = 0, vx = 0, vy = 0, w = 0, tx = 0, ty = 0, Px = 0, Py = 0, qx = 0, qy = 0, touch = false;
-  const NX = 18, NY = -256, REST = Math.atan2(-NY, -NX);                                // the nozzle from the canister's middle, in the picture's pixels; how the middle hangs from it
-  let mode = 'home', going = false, last = 0, paint = 0, col = PAINTS[0], hit = null, t = 0, r0 = 0, a0 = 0, aT = 0, D = 0, T = 1, dpr = 1;
-  const puffs = [];
-  const reach = () => Math.abs(Math.cos(a)) * Lh + Math.abs(Math.sin(a)) * Wh;        // how far under its middle its lowest corner is
-  const draw = () => { ext.style.transform = 'translate3d(' + (px - ew * .626).toFixed(1) + 'px,' + (py - eh * .627).toFixed(1) + 'px,0) rotate(' + a.toFixed(4) + 'rad)'; };
-  const place = () => {                                                                // where it stands, for this screen and this scroll
-    const W = innerWidth, VH = innerHeight, wide = W >= 900; ew = wide ? 68 : 58; eh = ew * 528 / 235; Lh = eh * .362; Wh = ew * .25;
-    const menu = document.querySelector('.menu'), dev = document.getElementById('reels'), fl = floorOf();
-    if (wide && menu && dev) { const l = menu.getBoundingClientRect().right, r = dev.getBoundingClientRect().left; hx = r - l > ew + 40 ? (l + r) / 2 : Math.max(ew, menu.getBoundingClientRect().left / 2); }
-    else hx = W * .2;
+  // picture, its shape (wide / tall), how tall it really is in mm (they are drawn to one scale, he asked: the extinguisher
+  // sets it), where its weight is and where it is held (fractions of the picture), its foot, half its body's width (of the
+  // picture's), where it stands along the row on a wide and a narrow screen, what it does
+  const KINDS = [
+    { el: ext, ar: 235 / 528, mm: 600, com: [.626, .627], grip: [.702, .142], foot: .989, half: .25, at: [-52, 0], does: 'spray', size: 1, drip: .045, puff: 5, step: 5, cols: PAINTS },
+    { src: 'media/ext/can.webp', ar: .3542, mm: 200, com: [.5, .56], grip: [.5, .04], foot: 1, half: .46, at: [-4, 42], does: 'spray', size: .36, drip: .03, puff: 3, step: 2.5, cols: ['150,18,28'] },
+    { src: 'media/ext/marker.webp', ar: .135, mm: 142, com: [.5, .55], grip: [.5, .02], foot: 1, half: .5, at: [18, 62], does: 'draw', size: .15, drip: .15, puff: 0, step: 1.4, cols: ['12,12,14'] },
+    { src: 'media/ext/stubby.webp', ar: .3591, mm: 180, com: [.5, .6], grip: [.5, .05], foot: 1, half: .46, at: [40, 84], does: 'throw' },
+  ];
+  let after = ext;
+  const things = KINDS.map(k => {
+    let el = k.el; if (!el) { el = document.createElement('div'); el.className = 'grab'; el.setAttribute('aria-hidden', 'true'); const im = new Image(); im.alt = ''; im.draggable = false; im.src = k.src; el.appendChild(im); after.after(el); after = el; }
+    el.style.transformOrigin = k.com[0] * 100 + '% ' + k.com[1] * 100 + '%';
+    return { k, el, ew: 0, eh: 0, Lh: 0, Wh: 0, NX: 0, NY: 0, L: 1, REST: 0, hx: 0, px: 0, py: 0, a: 0, vx: 0, vy: 0, w: 0, tx: 0, ty: 0, Px: 0, Py: 0, qx: 0, qy: 0, sc: 1, mode: 'home', tm: 0, r0: 0, a0: 0, aT: 0, D: 0, T: 1, hit: null, paint: 0, col: k.cols ? k.cols[0] : '', touch: false };
+  });
+  let base = 0, going = false, last = 0, dpr = 1; const puffs = [];
+  const reach = t => Math.abs(Math.cos(t.a)) * t.Lh + Math.abs(Math.sin(t.a)) * t.Wh;        // how far under its middle its lowest corner is
+  const draw = t => { t.el.style.transform = 'translate3d(' + (t.px - t.ew * t.k.com[0]).toFixed(1) + 'px,' + (t.py - t.eh * t.k.com[1]).toFixed(1) + 'px,0) rotate(' + t.a.toFixed(4) + 'rad)' + (t.sc !== 1 ? ' scale(' + t.sc.toFixed(3) + ')' : ''); };
+  const place = () => {                                                                // where they stand, for this screen and this scroll
+    const W = innerWidth, VH = innerHeight, wide = W >= 900, menu = document.querySelector('.menu'), dev = document.getElementById('reels');
+    const fl = document.querySelector(wide ? '.bag' : '.stripe') || document.querySelector('.stripe');
+    let c = W * .16; if (wide && menu && dev) { const l = menu.getBoundingClientRect().right, r = dev.getBoundingClientRect().left; c = r - l > 250 ? (l + r) / 2 : Math.max(120, menu.getBoundingClientRect().left / 2); }
     base = Math.min(VH * (wide ? .9 : .94), fl ? fl.getBoundingClientRect().top - (wide ? 14 : 6) : VH);
-    if (mode === 'home') { px = hx; py = base - Lh; a = 0; draw(); }
+    for (const t of things) {
+      const k = t.k, eh = (wide ? 76 : 62) / KINDS[0].ar * k.mm / 600, ew = eh * k.ar;
+      if (ew !== t.ew) { t.ew = ew; t.eh = eh; t.el.style.width = ew.toFixed(1) + 'px'; t.el.style.height = eh.toFixed(1) + 'px'; t.Lh = eh * (k.foot - k.com[1]); t.Wh = ew * k.half;
+        t.NX = (k.grip[0] - k.com[0]) * ew; t.NY = (k.grip[1] - k.com[1]) * eh; t.L = Math.hypot(t.NX, t.NY); t.REST = Math.atan2(-t.NY, -t.NX); }
+      t.hx = c + k.at[wide ? 0 : 1];
+      if (t.mode === 'home') { t.px = t.hx; t.py = base - t.Lh; t.a = 0; t.sc = 1; draw(t); }
+    }
   };
-  const clear = () => {                                                                // is its spot free of the page's own things?
+  const clear = t => {                                                                 // is its spot free of the page's own things?
     if (!root.classList.contains('live')) return false;
     const ok = e => !e || e === root || e === document.body || e.classList.contains('page') || e.classList.contains('mid') || e.classList.contains('view');
-    for (const [x, y] of [[hx, base - 3], [hx, base - Lh], [hx, base - 2 * Lh], [hx - ew * .45, base - Lh], [hx + ew * .45, base - Lh]]) {
+    for (const [x, y] of [[t.hx, base - 3], [t.hx, base - t.Lh], [t.hx, base - 2 * t.Lh], [t.hx - t.ew * .45, base - t.Lh], [t.hx + t.ew * .45, base - t.Lh]]) {
       if (y < 0 || y > innerHeight) return false;
-      const e = document.elementsFromPoint(x, y).find(e => e !== ext && !ext.contains(e)); if (!ok(e)) return false;
+      const e = document.elementsFromPoint(x, y).find(e => !e.classList.contains('grab') && !(e.parentNode && e.parentNode.classList && e.parentNode.classList.contains('grab'))); if (!ok(e)) return false;
     }
     return true;
   };
-  const look = () => { if (mode !== 'home') return; place(); ext.classList.toggle('on', clear()); };
+  const look = () => { place(); for (const t of things) if (t.mode === 'home') t.el.classList.toggle('on', clear(t)); };
   const fit = () => { dpr = Math.min(1.5, devicePixelRatio || 1); mist.width = Math.round(innerWidth * dpr); mist.height = Math.round(innerHeight * dpr); look(); };
-  const spray = dt => {                                                                // out of the nozzle in his hand, onto the train just past it
-    const nx = Px, ny = Py, hx2 = Px, hy2 = Py - eh * (touch ? .36 : .1), from = hit || [hx2, hy2], d = Math.hypot(hx2 - from[0], hy2 - from[1]), steps = Math.max(1, Math.min(28, Math.ceil(d / 5)));
-    for (let k = 1; k <= steps; k++) window.trainPaint && window.trainPaint(from[0] + (hx2 - from[0]) * k / steps, from[1] + (hy2 - from[1]) * k / steps, col);
-    hit = [hx2, hy2];
-    for (let k = 0; k < 5; k++) { const life = .13 + Math.random() * .08, j = eh * .12; puffs.push({ x: nx, y: ny, vx: (hx2 - nx + (Math.random() - .5) * j) / life, vy: (hy2 - ny + (Math.random() - .5) * j) / life, life, max: life, r: 2 + Math.random() * 2, col }); }
-    for (let k = 0; k < 2; k++) { const life = .2 + Math.random() * .2, q = Math.random() * 6.283, v = 20 + Math.random() * 70; puffs.push({ x: hx2, y: hy2, vx: Math.cos(q) * v, vy: Math.sin(q) * v - 14, life, max: life, r: 4 + Math.random() * 4, col }); }
+  const spray = t => {                                                                 // out of the nozzle (or off the tip) in his hand, onto the train just past it
+    const k = t.k, nx = t.Px, ny = t.Py, lift = k.size === 1 ? t.eh * (t.touch ? .36 : .1) : t.touch ? 46 : k.does === 'draw' ? 0 : 12, hx2 = nx, hy2 = ny - lift;
+    const from = t.hit || [hx2, hy2], d = Math.hypot(hx2 - from[0], hy2 - from[1]), steps = Math.max(1, Math.min(70, Math.ceil(d / k.step)));
+    for (let n = 1; n <= steps; n++) window.trainPaint && window.trainPaint(from[0] + (hx2 - from[0]) * n / steps, from[1] + (hy2 - from[1]) * n / steps, t.col, k.size, k.drip);
+    t.hit = [hx2, hy2];
+    const big = k.size === 1 ? 1 : .5;
+    for (let n = 0; n < k.puff; n++) { const life = .13 + Math.random() * .08, j = 16 * big; puffs.push({ x: nx, y: ny, vx: (hx2 - nx + (Math.random() - .5) * j) / life, vy: (hy2 - ny + (Math.random() - .5) * j) / life, life, max: life, r: (2 + Math.random() * 2) * big, col: t.col }); }
+    if (k.puff) for (let n = 0; n < 2; n++) { const life = .2 + Math.random() * .2, q = Math.random() * 6.283, v = (20 + Math.random() * 70) * big; puffs.push({ x: hx2, y: hy2, vx: Math.cos(q) * v, vy: Math.sin(q) * v - 14, life, max: life, r: (4 + Math.random() * 4) * big, col: t.col }); }
+  };
+  const smash = (t, wall) => {                                                         // glass everywhere; against the train, the beer runs down its side
+    for (let n = 0; n < 26; n++) { const q = Math.random() * 6.283, v = (90 + Math.random() * 420) * t.sc, life = .45 + Math.random() * .5;
+      puffs.push({ x: t.px, y: t.py, vx: Math.cos(q) * v, vy: Math.sin(q) * v - 160 * t.sc, life, max: life, r: (2.5 + Math.random() * 5) * t.sc, col: n % 3 ? '122,66,16' : '214,160,84', shard: 1, rot: q, vr: (Math.random() - .5) * 26 }); }
+    for (let n = 0; n < 9; n++) { const q = Math.random() * 6.283, v = 30 + Math.random() * 110, life = .3 + Math.random() * .3; puffs.push({ x: t.px, y: t.py, vx: Math.cos(q) * v, vy: Math.sin(q) * v - 30, life, max: life, r: 4 + Math.random() * 5, col: '238,230,206' }); }
+    if (wall && window.trainPaint) {
+      for (let n = 0; n < 16; n++) { const q = Math.random() * 6.283, d = Math.random() * 15; window.trainPaint(t.px + Math.cos(q) * d, t.py + Math.sin(q) * d * .7, '170,108,26', .8, .45); }
+      for (let n = 0; n < 12; n++) { const q = Math.random() * 6.283, d = 4 + Math.random() * 20; window.trainPaint(t.px + Math.cos(q) * d, t.py + Math.sin(q) * d * .6, '238,230,206', .2, 0); }
+    }
+    t.el.classList.remove('on'); t.el.classList.add('gone'); t.mode = 'gone'; t.tm = 0;
   };
   const fog = dt => {
     pen.setTransform(dpr, 0, 0, dpr, 0, 0); pen.clearRect(0, 0, innerWidth, innerHeight);
-    for (let k = puffs.length - 1; k >= 0; k--) {
-      const p = puffs[k]; p.life -= dt; if (p.life <= 0) { puffs.splice(k, 1); continue; }
-      p.x += p.vx * dt; p.y += p.vy * dt; const f = p.life / p.max;
-      pen.globalAlpha = .3 * f; pen.fillStyle = 'rgb(' + p.col + ')'; pen.beginPath(); pen.arc(p.x, p.y, p.r * (1 + 2.4 * (1 - f)), 0, 6.283); pen.fill();
+    for (let n = puffs.length - 1; n >= 0; n--) {
+      const p = puffs[n]; p.life -= dt; if (p.life <= 0) { puffs.splice(n, 1); continue; }
+      const f = p.life / p.max; pen.fillStyle = 'rgb(' + p.col + ')';
+      if (p.shard) { p.vy += 1500 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; pen.globalAlpha = Math.min(1, f * 2.4);
+        const c = Math.cos(p.rot), s = Math.sin(p.rot), r = p.r; pen.beginPath(); pen.moveTo(p.x + c * r, p.y + s * r); pen.lineTo(p.x - s * r * .6 - c * r * .5, p.y + c * r * .6 - s * r * .5); pen.lineTo(p.x + s * r * .5 - c * r * .6, p.y - c * r * .5 - s * r * .6); pen.fill(); }
+      else { p.x += p.vx * dt; p.y += p.vy * dt; pen.globalAlpha = .3 * f; pen.beginPath(); pen.arc(p.x, p.y, p.r * (1 + 2.4 * (1 - f)), 0, 6.283); pen.fill(); }
     }
     pen.globalAlpha = 1;
   };
-  const tick = now => {
-    const dt = Math.min(.04, (now - last) / 1000 || .016); last = now;
-    if (mode === 'held') {
-      const L = Math.hypot(NX, NY) * ew / 235, k = Math.min(1, dt * 26), h = dt / 2; Px += (tx - Px) * k; Py += (ty - Py) * k;
-      for (let n = 0; n < 2; n++) {                                                             // the weight swings on, falls, and is held to the hose's length
-        const ox = px, oy = py, keep = 1 - 1.4 * h; px += (px - qx) * keep; py += (py - qy) * keep + G * h * h; qx = ox; qy = oy;
-        const dx = px - Px, dy = py - Py, d = Math.hypot(dx, dy) || 1; px = Px + dx / d * L; py = Py + dy / d * L;
+  const home = (t, from) => {                                                          // tumbling along the ground to its spot, to arrive upright
+    t.mode = 'roll'; t.tm = 0; t.r0 = t.px; t.a0 = from === undefined ? t.a : from; t.D = t.hx - t.px;
+    const turn = t.Lh * 1.2; t.aT = Math.round((Math.abs(t.D) < 26 ? t.a0 : t.a0 + t.D / turn) / 6.2832) * 6.2832; t.T = Math.max(.6, Math.min(2.6, Math.abs(t.D) / 360 + Math.abs(t.aT - t.a0) * .1));
+  };
+  const step = (t, dt) => {
+    if (t.mode === 'held') {
+      const k = Math.min(1, dt * 26), h = dt / 2; t.Px += (t.tx - t.Px) * k; t.Py += (t.ty - t.Py) * k;
+      for (let n = 0; n < 2; n++) {                                                             // the weight swings on, falls, and is held to its length from the hand
+        const ox = t.px, oy = t.py, keep = 1 - 1.4 * h; t.px += (t.px - t.qx) * keep; t.py += (t.py - t.qy) * keep + G * h * h; t.qx = ox; t.qy = oy;
+        const dx = t.px - t.Px, dy = t.py - t.Py, d = Math.hypot(dx, dy) || 1; t.px = t.Px + dx / d * t.L; t.py = t.Py + dy / d * t.L;
       }
-      let da = Math.atan2(py - Py, px - Px) - REST - a; da -= Math.round(da / 6.2832) * 6.2832; a += da; w = da / dt;
-      vx = (px - qx) / h; vy = (py - qy) / h;
-      spray(dt);
-    } else if (mode === 'fall') {
-      vy += G * dt; px += vx * dt; py += vy * dt; a += w * dt;
-      if (px < Wh) { px = Wh; vx = Math.abs(vx) * .5; } else if (px > innerWidth - Wh) { px = innerWidth - Wh; vx = -Math.abs(vx) * .5; }
-      const e = reach();
-      if (py + e >= base) {
-        py = base - e;
-        if (vy > 0) {
-          if (vy < 230) { mode = 'roll'; t = 0; r0 = px; a0 = a; D = hx - px;                    // it has stopped bouncing: back it goes
-            aT = Math.round((Math.abs(D) < 26 ? a0 : a0 + D / (Lh * 1.2)) / 6.2832) * 6.2832; T = Math.max(.6, Math.min(2.6, Math.abs(D) / 360 + Math.abs(aT - a0) * .1)); }
-          else { vy = -vy * .4; vx *= .72; w = w * .4 + vx / Lh * .55 + (Math.random() - .5) * 3; }
-        }
+      let da = Math.atan2(t.py - t.Py, t.px - t.Px) - t.REST - t.a; da -= Math.round(da / 6.2832) * 6.2832; t.a += da; t.w = da / dt;
+      t.vx = (t.px - t.qx) / h; t.vy = (t.py - t.qy) / h;
+      if (t.k.does !== 'throw') spray(t);
+    } else if (t.mode === 'fall') {
+      t.vy += G * dt; t.px += t.vx * dt; t.py += t.vy * dt; t.a += t.w * dt;
+      if (t.px < t.Wh) { t.px = t.Wh; t.vx = Math.abs(t.vx) * .5; } else if (t.px > innerWidth - t.Wh) { t.px = innerWidth - t.Wh; t.vx = -Math.abs(t.vx) * .5; }
+      const e = reach(t);
+      if (t.py + e >= base) {
+        t.py = base - e;
+        if (t.vy > 0) { if (t.vy < 230) home(t); else { t.vy = -t.vy * .4; t.vx *= .72; t.w = t.w * .4 + t.vx / t.Lh * .55 + (Math.random() - .5) * 3; } }
       }
-    } else if (mode === 'roll') {
-      t += dt; const u = Math.min(1, t / T), q = 1 - Math.pow(1 - u, 3);
-      px = r0 + D * q; a = a0 + (aT - a0) * q; py = base - reach();
-      if (u >= 1) { mode = 'rock'; t = 0; }
-    } else if (mode === 'rock') {                                                               // on its base again, rocking to a stop
-      t += dt; a = aT + .1 * Math.exp(-7 * t) * Math.sin(20 * t) * (D < 0 ? 1 : -1); px = hx; py = base - reach();
-      if (t > .7) { mode = 'home'; a = 0; look(); }
+    } else if (t.mode === 'fly') {                                                              // thrown: away from him, at the train, turning over
+      t.tm += dt; t.vy += G * .4 * dt; t.px += t.vx * dt * .75; t.py += t.vy * dt * .75; t.a += t.w * dt; t.sc = 1 - .5 * Math.min(1, t.tm / .4);
+      if (t.tm >= .4) {
+        if (window.trainHit && window.trainHit(t.px, t.py)) smash(t, true);
+        else if (t.py >= base - t.eh * .5) smash(t, false);
+        else if (t.tm > 4 || t.px < -80 || t.px > innerWidth + 80) { t.el.classList.remove('on'); t.el.classList.add('gone'); t.mode = 'gone'; t.tm = 0; }
+      }
+    } else if (t.mode === 'gone') {                                                             // and another one rolls in from the side
+      t.tm += dt;
+      if (t.tm > .9) { t.sc = 1; t.px = t.hx > innerWidth / 2 ? innerWidth + 50 : -50; t.py = base - t.Wh; t.a = 0; home(t, 0); if (!t.aT && !t.a0) t.a0 = 6.2832 * (t.D < 0 ? 1 : -1);
+        t.a0 -= t.aT; t.aT = 0; draw(t); t.el.classList.remove('gone'); t.el.classList.add('on'); }
+    } else if (t.mode === 'roll') {
+      t.tm += dt; const u = Math.min(1, t.tm / t.T), q = 1 - Math.pow(1 - u, 3);
+      t.px = t.r0 + t.D * q; t.a = t.a0 + (t.aT - t.a0) * q; t.py = base - reach(t);
+      if (u >= 1) { t.mode = 'rock'; t.tm = 0; }
+    } else if (t.mode === 'rock') {                                                             // on its base again, rocking to a stop
+      t.tm += dt; t.a = t.aT + .1 * Math.exp(-7 * t.tm) * Math.sin(20 * t.tm) * (t.D < 0 ? 1 : -1); t.px = t.hx; t.py = base - reach(t);
+      if (t.tm > .7) { t.mode = 'home'; t.a = 0; t.py = base - t.Lh; t.el.classList.toggle('on', clear(t)); }
     }
-    draw(); fog(dt);
-    if (mode === 'home' && !puffs.length) { going = false; pen.clearRect(0, 0, innerWidth, innerHeight); return; }
+    draw(t);
+  };
+  const tick = now => {
+    const dt = Math.min(.04, (now - last) / 1000 || .016); last = now; let busy = puffs.length > 0;
+    for (const t of things) if (t.mode !== 'home') { step(t, dt); busy = true; }
+    fog(dt);
+    if (!busy && !puffs.length) { going = false; pen.clearRect(0, 0, innerWidth, innerHeight); return; }
     requestAnimationFrame(tick);
   };
   const go = () => { if (!going) { going = true; last = performance.now(); requestAnimationFrame(tick); } };
-  const move = e => { tx = e.clientX; ty = e.clientY; };
-  const drop = () => {
-    if (mode !== 'held') return; removeEventListener('pointermove', move); removeEventListener('pointerup', drop); removeEventListener('pointercancel', drop);
-    ext.classList.remove('held'); hit = null; place();
-    vx = Math.max(-1500, Math.min(1500, vx)); vy = Math.max(-1700, Math.min(1500, vy)); w = Math.max(-14, Math.min(14, w));
-    mode = 'fall';
-  };
-  ext.addEventListener('pointerdown', e => {
-    if (e.button) return; e.preventDefault(); try { ext.setPointerCapture(e.pointerId); } catch (_) {}
-    if (mode === 'home') { place(); col = PAINTS[paint++ % PAINTS.length]; ext.style.setProperty('--paint', 'rgb(' + col + ')'); }
-    const s = ew / 235, c = Math.cos(a), n = Math.sin(a); Px = px + (NX * c - NY * n) * s; Py = py + (NX * n + NY * c) * s; qx = px; qy = py;   // the nozzle, where it is now: it comes to the hand
-    mode = 'held'; touch = e.pointerType === 'touch'; ext.classList.add('held', 'used', 'on'); tx = e.clientX; ty = e.clientY; vx = vy = 0; hit = null;
-    addEventListener('pointermove', move); addEventListener('pointerup', drop); addEventListener('pointercancel', drop); go();
-  });
-  ext.addEventListener('dragstart', e => e.preventDefault());
+  for (const t of things) {
+    const move = e => { t.tx = e.clientX; t.ty = e.clientY; };
+    const drop = () => {
+      if (t.mode !== 'held') return; removeEventListener('pointermove', move); removeEventListener('pointerup', drop); removeEventListener('pointercancel', drop);
+      t.el.classList.remove('held'); t.hit = null; place();
+      t.vx = Math.max(-1500, Math.min(1500, t.vx)); t.vy = Math.max(-1700, Math.min(1500, t.vy)); t.w = Math.max(-14, Math.min(14, t.w));
+      if (t.k.does === 'throw' && Math.hypot(t.vx, t.vy) > 300) { t.mode = 'fly'; t.tm = 0; if (Math.abs(t.w) < 5) t.w = t.vx < 0 ? -9 : 9; }
+      else t.mode = 'fall';
+    };
+    t.el.addEventListener('pointerdown', e => {
+      if (e.button || t.mode === 'gone' || t.mode === 'fly') return; e.preventDefault(); try { t.el.setPointerCapture(e.pointerId); } catch (_) {}
+      place();
+      if (t.mode === 'home' && t.k.cols) { t.col = t.k.cols[t.paint++ % t.k.cols.length]; if (t.el === ext) ext.style.setProperty('--paint', 'rgb(' + t.col + ')'); }
+      const c = Math.cos(t.a), n = Math.sin(t.a); t.Px = t.px + t.NX * c - t.NY * n; t.Py = t.py + t.NX * n + t.NY * c; t.qx = t.px; t.qy = t.py;   // its top, where it is now: it comes to the hand
+      t.mode = 'held'; t.sc = 1; t.touch = e.pointerType === 'touch'; t.el.classList.add('held', 'on'); root.classList.add('grabbed'); t.tx = e.clientX; t.ty = e.clientY; t.vx = t.vy = 0; t.hit = null;
+      addEventListener('pointermove', move); addEventListener('pointerup', drop); addEventListener('pointercancel', drop); go();
+    });
+    t.el.addEventListener('dragstart', e => e.preventDefault());
+  }
   let asked = false; const ask = () => { if (!asked) { asked = true; requestAnimationFrame(() => { asked = false; look(); }); } };
   addEventListener('scroll', ask, { passive: true }); addEventListener('resize', fit); setInterval(look, 600);
-  ext.style.setProperty('--paint', 'rgb(' + col + ')'); fit();
+  ext.style.setProperty('--paint', 'rgb(' + things[0].col + ')'); fit();
 })();
 </script>
 </body>
