@@ -372,7 +372,9 @@ footer .count:empty { display: none; }
   const scene = yard.querySelector('.scene'), world = yard.querySelector('.world'), run = yard.querySelector('.run'), floor = yard.querySelector('.floor');
   const N = 195, SHAPE = 2048 / 768, ROLL = .55, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const start = +new URLSearchParams(location.search).get('car') || Math.floor(Math.random() * N), tiles = new Map();   // (?car=12 starts at that tile, for stills)
-  const faces = new Map(), byTile = new Map(); let face = null;   // the cabs' front faces: train.json says where each stands along the train
+  // Each car is a closed box: behind the side stand its two ends (the cab's face in two leaves, the walls between cars)
+  // and its roof. train.json says which picture hangs where along the train.
+  const faces = new Map(), byTile = new Map(); let parts = null;
   let W = 0, VH = 0, H = 0, TW = 0, far = 0, near = 0, x = 0, last = 0;
   const size = () => {
     const w = yard.clientWidth, vh = yard.clientHeight; if ((w === W && vh === VH) || vh < 50) return;
@@ -390,24 +392,31 @@ footer .count:empty { display: none; }
   const lay = () => {
     const k0 = Math.floor((x - near) / TW), k1 = Math.floor((x + far) / TW) + 1;   // one more at the far end, loading before it shows
     for (const [k, im] of tiles) if (k < k0 || k > k1) { im.remove(); tiles.delete(k); }
-    for (const [key, im] of faces) if (im.k < k0 || im.k > k1) { im.remove(); faces.delete(key); }
+    for (const [key, im] of faces) if (im.k < k0 || im.k > k1 + 2) { im.remove(); faces.delete(key); }
     const sc = TW / 2048;
     for (let k = k0; k <= k1; k++) {
       const i = ((start - k) % N + N) % N, left = Math.round(x) - (k + 1) * TW;
       let im = tiles.get(k);
       if (!im) { im = new Image(); im.alt = ''; im.style.width = TW + 'px'; im.style.height = H + 'px'; im.src = 'media/train/t_' + String(i).padStart(2, '0') + '.webp'; run.appendChild(im); tiles.set(k, im); }
       im.style.transform = 'translate3d(' + left + 'px,0,0)';
-      // A cab's face is a plane hinged on the side's raked front edge and running back across the train, so it shows past the
-      // end of the side from where he stands. One faces each way a set; only the one turned towards him is drawn.
-      for (const [off, dir, j] of byTile.get(i) || []) {
-        let f = faces.get(k + ':' + j);
+    }
+    if (!parts) return;
+    // An end is a plane hinged on the side's own end and running back across the train, leaning as the nose leans; a roof
+    // lies back from the side's top. They start up to two tiles left of what they cover, so those tiles are asked too.
+    for (let k = k0; k <= k1 + 2; k++) {
+      const i = ((start - k) % N + N) % N, left = Math.round(x) - (k + 1) * TW;
+      for (const [j, off, y, pic, dir, rake, top] of byTile.get(i) || []) {
+        const key = k + ':' + j, p = parts.pics[pic], w = p.w * sc, h = p.h * sc;
+        let f = faces.get(key);
         if (!f) {
-          f = new Image(); f.alt = ''; f.className = 'face'; f.k = k; f.src = 'media/train/front.webp';
-          f.style.width = face.w * sc + 'px'; f.style.height = face.h * sc + 'px'; f.style.transformOrigin = (dir > 0 ? '0' : '100%') + ' 100%';
-          run.appendChild(f); faces.set(k + ':' + j, f);
+          f = new Image(); f.alt = ''; f.className = 'face'; f.k = k; f.src = 'media/train/' + p.src;
+          f.style.width = w + 'px'; f.style.height = h + 'px'; f.style.transformOrigin = (top || dir > 0 ? '0' : '100%') + ' 100%';
+          run.appendChild(f); faces.set(key, f);
         }
-        const fx = left + off * sc - (dir > 0 ? 0 : face.w * sc), fy = (face.foot - face.h) * sc;
-        f.style.transform = 'translate3d(' + fx + 'px,' + fy + 'px,0) rotateZ(' + -dir * face.rake + 'deg) rotateY(' + dir * 90 + 'deg)';
+        const fx = left + off * sc - (top || dir > 0 ? 0 : w), fy = y * sc - h;
+        f.style.transform = 'translate3d(' + fx + 'px,' + fy + 'px,0) ' + (top
+          ? 'rotateX(90deg)' + (dir ? ' translate(50%,-50%) rotate(180deg) translate(-50%,50%)' : '')
+          : 'rotateZ(' + -dir * rake + 'deg) rotateY(' + dir * 90 + 'deg)');
       }
     }
   };
@@ -419,10 +428,12 @@ footer .count:empty { display: none; }
   size(); lay();
   addEventListener('resize', () => { size(); lay(); });
   if (!still) requestAnimationFrame(frame);
-  fetch('media/train/train.json').then(r => r.json()).then(d => {
-    if (!d.face || d.n !== N) return;
-    d.face.at.forEach(([at, dir], j) => { const i = Math.floor(at / 2048) % N; if (!byTile.has(i)) byTile.set(i, []); byTile.get(i).push([at - i * 2048, dir, j]); });
-    face = d.face; lay();
+fetch('media/train/train.json').then(r => r.json()).then(d => {
+    if (!d.pics || d.n !== N) return;
+    const hang = (row, j) => { const i = Math.floor(row[1] / 2048) % N; if (!byTile.has(i)) byTile.set(i, []); row[0] = j; row[1] -= i * 2048; byTile.get(i).push(row); };
+    d.planes.forEach(([at, y, pic, dir, rake], j) => hang([0, at, y, pic, dir, rake, 0], j));
+    d.roofs.forEach(([at, y, pic, turned], j) => hang([0, at, y, pic, turned, 0, 1], d.planes.length + j));
+    parts = d; lay();
   }).catch(() => {});
   const clock = document.querySelector('.hudclock'), tick = () => { const d = new Date(), h = d.getHours(); clock.textContent = (h % 12 || 12) + ':' + String(d.getMinutes()).padStart(2, '0') + (h < 12 ? ' AM' : ' PM'); };
   if (clock) { tick(); setInterval(tick, 20000); }
