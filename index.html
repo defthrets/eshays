@@ -46,13 +46,26 @@ img, video { max-width: 100%; display: block; }
 #train .run { position: absolute; left: 0; top: 0; width: 0; height: 100%; transform-style: preserve-3d; }
 #train .run img { position: absolute; left: 0; top: 0; max-width: none; will-change: transform; }
 #train .run .face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-#train .floor { position: absolute; top: 100%; height: calc(var(--h) * 2.6); transform-origin: 0 0; transform: rotateX(90deg); background:
-  linear-gradient(180deg, rgba(0,0,0,0) calc(var(--h) * .7), #57524c calc(var(--h) * .7), #cbc4b8 calc(var(--h) * .708), #6b655e calc(var(--h) * .724), rgba(0,0,0,0) calc(var(--h) * .724),
-    rgba(0,0,0,0) calc(var(--h) * 1.004), #57524c calc(var(--h) * 1.004), #cbc4b8 calc(var(--h) * 1.012), #6b655e calc(var(--h) * 1.028), rgba(0,0,0,0) calc(var(--h) * 1.028)),
-  repeating-linear-gradient(90deg, #2b2521 0, #3a322b calc(var(--h) * .05), rgba(0,0,0,0) calc(var(--h) * .05), rgba(0,0,0,0) calc(var(--h) * .14)) 0 calc(var(--h) * .58) / 100% calc(var(--h) * .57) no-repeat,
-  radial-gradient(rgba(255,255,255,.07) 1px, rgba(0,0,0,0) 1.6px) 0 0 / 9px 7px,
-  radial-gradient(rgba(0,0,0,.28) 1.2px, rgba(0,0,0,0) 1.8px) 4px 3px / 11px 8px,
-  linear-gradient(180deg, #090808 0, #2a2725 6%, #3b3733 28%, #302d2a 100%); }
+/* The line the train stands on: the game's own track, built to its measurements and rendered (tools/track_bed.py, make_track.py).
+   A metre is --h / 4.72. The bed lies 15 cm under the rail head, from well behind the train to the viewer; the four rails
+   stand up from it as strips, the train's near one right under its wheels. In front of the train it all lies in its shadow. */
+#train .lay { position: absolute; }
+#train .bed { top: 100%; height: calc(var(--h) * 4.5); transform-origin: 0 0; transform: translate3d(0, calc(var(--h) * .0318), calc(var(--h) * -1.9)) rotateX(90deg); background:
+  linear-gradient(180deg, #141417 0, rgba(16,14,18,.5) calc(var(--h) * .9), rgba(12,10,14,.2) calc(var(--h) * 1.9), rgba(10,8,12,.34) calc(var(--h) * 2.1), rgba(10,8,12,.4) 100%),
+  url(media/track/bed.webp) 0 calc(var(--h) * 1.3492) / calc(var(--h) * 2.7542) calc(var(--h) * 1.6949) repeat-x, #6e625c; }
+#train .rail { top: 100%; height: calc(var(--h) * .0318); background: linear-gradient(rgba(10,8,12,.12), rgba(10,8,12,.12)), url(media/track/rail.webp) 0 0 / calc(var(--h) * 2.7542) 100% repeat-x; }
+#train .r1 { transform: translateZ(calc(var(--h) * .0074)); } #train .r2 { transform: translateZ(calc(var(--h) * -.3114)); }
+#train .r3 { transform: translateZ(calc(var(--h) * .536)); } #train .r4 { transform: translateZ(calc(var(--h) * .8549)); }
+/* The overhead wiring, after the game's (BuildStreet.Catenary): contact wire and messenger, masts with a cantilever, a dropper
+   arm and an insulator, 0.28 m higher than the game's so the wire meets the model's raised pantograph. One span is 18 m. */
+#train .wires { top: calc(var(--h) * -.4301); height: calc(var(--h) * .2648); transform: translateZ(-1px); background: url(media/track/wires.svg) 0 0 / calc(var(--h) * 3.8136) 100% repeat-x; }
+#train .masts, #train .mast { position: absolute; left: 0; top: 0; width: 0; height: 100%; transform-style: preserve-3d; }
+#train .mast i { position: absolute; display: block; }
+#train .mast .post { left: calc(var(--h) * -.0233); width: calc(var(--h) * .0466); top: calc(var(--h) * -.5254); height: calc(var(--h) * 1.589); transform: translateZ(calc(var(--h) * -.678)); background: linear-gradient(90deg, #3c4044, #5a5f64 45%, #44484c); }
+#train .mast .side { left: calc(var(--h) * .0233); width: calc(var(--h) * .0636); top: calc(var(--h) * -.5254); height: calc(var(--h) * 1.589); transform-origin: 0 50%; transform: translateZ(calc(var(--h) * -.678)) rotateY(90deg); background: #2e3134; }
+#train .mast .arm { left: 0; width: calc(var(--h) * .7309); top: calc(var(--h) * -.4301); height: calc(var(--h) * .2542); transform-origin: 0 50%; transform: translateZ(calc(var(--h) * .053)) rotateY(90deg);
+  background: linear-gradient(#4a4e52, #4a4e52) 0 0 / 100% 8.3% no-repeat, linear-gradient(#3e4246, #3e4246) 100% 94% / 93% 5% no-repeat; }
+#train .mast .ins { left: calc(var(--h) * -.0085); width: calc(var(--h) * .017); top: calc(var(--h) * -.4047); height: calc(var(--h) * .2119); transform: translateZ(-1px); background: repeating-linear-gradient(180deg, #8A4A2A 0 3px, #55290f 3px 5px); }
 #train::before { content: ""; position: absolute; inset: 0; z-index: 1; background: #f0a26a; mix-blend-mode: multiply; opacity: .32; }
 #train::after { content: ""; position: absolute; inset: 0; z-index: 2; background:
   radial-gradient(ellipse at 50% 46%, rgba(8,7,12,0) 30%, rgba(8,7,12,.46) 100%),
@@ -93,8 +106,7 @@ html:not(.lcd-on) .row > .sr, html:not(.lcd-on) .story > .sr { position: static;
 /* on a phone, a clear screen's height after the reels, so the train can be watched with nothing over it */
 .view { height: 0; }
 @media (max-width: 899px) { .view { height: 100svh; } }
-.chip { position: absolute; z-index: 3; top: 14px; right: 14px; width: 104px; aspect-ratio: 344 / 128; background: url(media/hud/chip.webp) 0 0 / 100% 100% no-repeat; display: grid; place-items: center; padding-bottom: 9px; font-family: Oswald, sans-serif; font-size: 12.5px; letter-spacing: .1em; color: var(--gold); }
-@media (min-width: 900px) { .mid { grid-template-columns: minmax(0, 500px) auto; justify-content: space-between; gap: 64px; } .menu { align-items: flex-start; } .chip { top: 20px; right: 24px; width: 120px; font-size: 14px; padding-bottom: 10px; } }
+@media (min-width: 900px) { .mid { grid-template-columns: minmax(0, 500px) auto; justify-content: space-between; gap: 64px; } .menu { align-items: flex-start; } }
 @media (max-width: 420px) { .panel { --lcd: 18px; border-width: 34px 30px 56px 30px; border-image-width: 34px 30px 56px 30px; } .story { --lcd: 13px; } }
 
 /* the health and stamina bars, as the game draws them: the paint in the trough, the frame over it */
@@ -182,9 +194,8 @@ footer .count:empty { display: none; }
 </head>
 <body>
 <div id="intro" aria-hidden="true"><canvas></canvas><img class="soon" src="media/hud/soon.webp" alt=""><div class="skip">Tap to skip</div></div>
-<div id="train" aria-hidden="true"><div class="land"></div><img class="city" src="media/skyline.webp" alt=""><div class="scene"><div class="world"><div class="run"></div><div class="floor"></div></div></div></div>
+<div id="train" aria-hidden="true"><div class="land"></div><img class="city" src="media/skyline.webp" alt=""><div class="scene"><div class="world"><div class="run"></div><div class="bed lay"></div><div class="rail lay r1"></div><div class="rail lay r2"></div><div class="rail lay r3"></div><div class="rail lay r4"></div><div class="wires lay"></div><div class="masts"></div></div></div></div>
 <main class="page">
-  <div class="chip" aria-hidden="true"><span class="hudclock">5:02 PM</span></div>
   <div class="mid">
     <div class="menu">
       <img class="tag" src="media/logo.png" alt="ESHAYS">
@@ -375,7 +386,7 @@ footer .count:empty { display: none; }
 // N of them end to end (120 cars, one row of paint along each), the loop starting at a different car each visit. Nothing else moves: he is standing by the line.
 (() => {
   const yard = document.getElementById('train'); if (!yard) return;
-  const scene = yard.querySelector('.scene'), world = yard.querySelector('.world'), run = yard.querySelector('.run'), floor = yard.querySelector('.floor');
+  const scene = yard.querySelector('.scene'), world = yard.querySelector('.world'), run = yard.querySelector('.run'), lays = yard.querySelectorAll('.lay'), wires = yard.querySelector('.wires'), masts = yard.querySelector('.masts');
   const N = 195, SHAPE = 2048 / 768, ROLL = .55, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const start = +new URLSearchParams(location.search).get('car') || Math.floor(Math.random() * N), tiles = new Map();   // (?car=12 starts at that tile, for stills)
   // Each car is a closed box: behind the side stand its two ends (the cab's face in two leaves, the walls between cars)
@@ -392,7 +403,13 @@ footer .count:empty { display: none; }
     const P = Math.max(520, w * .97), w2 = w / 2 * 1.06, c = Math.cos(TILT), s = Math.sin(TILT);
     far = w2 * P / (P * c - w2 * s); near = w2 * P / (P * c + w2 * s);
     yard.style.setProperty('--h', h + 'px'); scene.style.perspective = P + 'px';
-    floor.style.left = -far + 'px'; floor.style.width = far + near + 'px';
+    // the track and the wires reach well past the screen's edges: what lies behind the train or hangs high shows further along
+    const L = far * 2.4, R = near * 1.8, m = h / 4.72, span = 18 * m, first = w < 900 ? -.655 * w : .111 * w;
+    lays.forEach(e => { e.style.left = -L + 'px'; e.style.width = L + R + 'px'; });
+    // a mast every span, the first where it stands clear of the page's own things; the wires' droop is hung from them
+    wires.style.backgroundPosition = ((first + L) % span) + 'px 0'; masts.textContent = '';
+    for (let at = first - Math.floor((first + L) / span) * span; at < R; at += span)
+      masts.insertAdjacentHTML('beforeend', '<div class="mast" style="left:' + at.toFixed(1) + 'px"><i class="post"></i><i class="side"></i><i class="arm"></i><i class="ins"></i></div>');
     tiles.forEach(im => im.remove()); tiles.clear(); faces.forEach(im => im.remove()); faces.clear();
   };
   const lay = () => {
@@ -415,12 +432,12 @@ footer .count:empty { display: none; }
         const key = k + ':' + j, p = parts.pics[pic], w = p.w * sc, h = p.h * sc;
         let f = faces.get(key);
         if (!f) {
-          f = new Image(); f.alt = ''; f.className = 'face'; f.k = k; f.src = 'media/train/' + p.src;
+          f = new Image(); f.alt = ''; f.className = top === 2 ? '' : 'face'; f.k = k; f.src = 'media/train/' + p.src;
           f.style.width = w + 'px'; f.style.height = h + 'px'; f.style.transformOrigin = (top || dir > 0 ? '0' : '100%') + ' 100%';
           run.appendChild(f); faces.set(key, f);
         }
         const fx = left + off * sc - (top || dir > 0 ? 0 : w), fy = y * sc - h;
-        f.style.transform = 'translate3d(' + fx + 'px,' + fy + 'px,0) ' + (top
+        f.style.transform = 'translate3d(' + fx + 'px,' + fy + 'px,0) ' + (top === 2 ? '' : top
           ? 'rotateX(90deg)' + (dir ? ' translate(50%,-50%) rotate(180deg) translate(-50%,50%)' : '')
           : 'rotateZ(' + -dir * rake + 'deg) rotateY(' + dir * 90 + 'deg)');
       }
@@ -439,10 +456,9 @@ fetch('media/train/train.json').then(r => r.json()).then(d => {
     const hang = (row, j) => { const i = Math.floor(row[1] / 2048) % N; if (!byTile.has(i)) byTile.set(i, []); row[0] = j; row[1] -= i * 2048; byTile.get(i).push(row); };
     d.planes.forEach(([at, y, pic, dir, rake], j) => hang([0, at, y, pic, dir, rake, 0], j));
     d.roofs.forEach(([at, y, pic, turned], j) => hang([0, at, y, pic, turned, 0, 1], d.planes.length + j));
+    (d.sprites || []).forEach(([at, y, pic], j) => hang([0, at, y, pic, 1, 0, 2], d.planes.length + d.roofs.length + j));
     parts = d; lay();
   }).catch(() => {});
-  const clock = document.querySelector('.hudclock'), tick = () => { const d = new Date(), h = d.getHours(); clock.textContent = (h % 12 || 12) + ':' + String(d.getMinutes()).padStart(2, '0') + (h < 12 ? ' AM' : ' PM'); };
-  if (clock) { tick(); setInterval(tick, 20000); }
 })();
 
 // The heading's red is a liquid in the trough (he asked: "make the red liquid inside a cool animation"): it pours in when the intro
