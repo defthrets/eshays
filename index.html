@@ -147,7 +147,9 @@ html:not(.lcd-on) .row > .sr, html:not(.lcd-on) .story > .sr { position: static;
 #wall { --wh: clamp(160px, 25svh, 270px); --top: calc(var(--wh) * .15); position: fixed; left: 0; right: 0; bottom: 0; z-index: 0; height: var(--wh); overflow: hidden; pointer-events: none;
   transform: translate3d(0, 104%, 0); will-change: transform; }
 #wall .wallrun { position: absolute; left: 0; top: var(--top); height: calc(100% - var(--top)); min-width: 100%; aspect-ratio: 8 / 1; background: #3a2019 url(media/wall/brick_wall.webp) 0 0 / auto 100% repeat-x; will-change: transform; }
-#wall .wallrun::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: var(--top); background: #6b3f31 url(media/wall/brick_top.webp) 0 0 / calc((var(--wh) - var(--top)) * 8) 100% repeat-x; box-shadow: 0 -10px 22px rgba(0,0,0,.55); }
+/* (its top leans away to the left, the way the line runs off: "make it face the direction of my strokes") */
+#wall .wallrun::before { content: ""; position: absolute; left: -120px; right: -120px; bottom: 100%; height: var(--top); background: #6b3f31 url(media/wall/brick_top.webp) 120px 0 / calc((var(--wh) - var(--top)) * 8) 100% repeat-x; box-shadow: 0 -10px 22px rgba(0,0,0,.55);
+  transform-origin: 50% 100%; transform: skewX(44deg); }
 #wall canvas, #wall i { position: absolute; left: 0; top: 0; height: 100%; width: auto; aspect-ratio: 8 / 1; }
 #wall i { background: url(media/wall/brick_relief.webp) 0 0 / 100% 100% no-repeat; }
 #wall::after { content: ""; position: absolute; inset: var(--top) 0 0 0; background: linear-gradient(180deg, rgba(0,0,0,.34), rgba(0,0,0,0) 9%, rgba(0,0,0,0) 58%, rgba(0,0,0,.4)); }
