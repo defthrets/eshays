@@ -2,6 +2,7 @@
 <html lang="en-AU">
 <head>
 <meta charset="utf-8">
+<meta name="wall-server" content="https://wall.spitmux.me/">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ESHAYS - coming soon</title>
 <meta name="description" content="Eshays. The story of a young adlay and his mate Shayno as they traverse the landscape of a fictional Western Sydney town, Mt Blackrith. Trying to make a name for themselves in the graffiti underworld whilst they are being targeted in Prime Minister Almo&#39;s latest citywide surveillance scheme. Coming soon.">
@@ -35,12 +36,13 @@ img, video { max-width: 100%; display: block; }
   background: linear-gradient(180deg, #1d1a3a 0%, #4a2f58 17%, #a4563f 35%, #e58f45 45%, #f7bd6a 49.7%, #141417 50%, #0d0d10 100%); }
 /* the city on the horizon behind the line: his own silhouette picture, cut to black (media/skyline.webp, tools/make_skyline.py).
    Its harbour and bridge are in its lower half, so it stands on the train's roofline, not down on the horizon behind the cars.
-   Wide screens: the towers and Opera House stand in the gap between the menu and the phone. Narrow ones: the whole city fits across. */
-#train .city { position: absolute; left: 56%; bottom: 59.5%; height: 23%; width: auto; max-width: none; transform: translateX(-40%); }
-@media (max-width: 899px) { #train .city { left: 50%; bottom: 61%; width: 116vw; height: auto; transform: translateX(-50%); } }
+   Wide screens: the towers and Opera House stand in the gap between the menu and the phone. Narrow ones: the whole city fits across.
+   Its ground is kept under the far (left) end of the roofline, so no black strip shows over the train there (he asked). */
+#train .city { position: absolute; left: 56%; bottom: 56.9%; height: 23%; width: auto; max-width: none; transform: translateX(-40%); }
+@media (max-width: 899px) { #train .city { left: 50%; bottom: 59.3%; width: 116vw; height: auto; transform: translateX(-50%); } }
 /* the dark land the city stands on, down to the horizon: without it the city floats wherever a gap between trains shows under it */
-#train .land { position: absolute; left: 0; right: 0; bottom: 50%; height: 10.4%; background: linear-gradient(180deg, #000, #08080a); }
-@media (max-width: 899px) { #train .land { height: 11.7%; } }
+#train .land { position: absolute; left: 0; right: 0; bottom: 50%; height: 7.8%; background: linear-gradient(180deg, #000, #08080a); }
+@media (max-width: 899px) { #train .land { height: 10%; } }
 #train .scene { position: absolute; inset: 0; perspective: 1200px; perspective-origin: 50% 50%; }
 #train .world { position: absolute; left: 50%; top: 36%; width: 0; height: 44%; transform-style: preserve-3d; transform: rotateY(-27deg); }
 #train .run { position: absolute; left: 0; top: 0; width: 0; height: 100%; transform-style: preserve-3d; }
@@ -84,6 +86,13 @@ img, video { max-width: 100%; display: block; }
 .grab img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; pointer-events: none; filter: drop-shadow(0 5px 7px rgba(0,0,0,.65)); -webkit-user-drag: none; }
 .grab span { position: absolute; left: 50%; bottom: 112%; transform: translateX(-50%); white-space: nowrap; font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .2em; font-size: .62rem; color: var(--gold); text-shadow: 0 1px 5px #000, 0 0 2px #000; animation: nudge 1.6s ease-in-out infinite; pointer-events: none; }
 .grabbed .grab span { display: none; }
+/* A can or a marker in the hand: a clear sheet over the page takes the presses (so a finger paints and does not scroll),
+   the Drop chip waits where the thing stood, and a hint rides by the hand until the first press. */
+#hold { position: fixed; inset: 0; z-index: 7; display: none; touch-action: none; cursor: crosshair; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+#drop, #tip { position: fixed; left: 0; top: 0; z-index: 8; display: none; white-space: nowrap; font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .2em; font-size: .62rem; color: var(--gold); -webkit-user-select: none; user-select: none; }
+#drop { padding: .55em .8em .55em 1em; border: 1px solid rgba(255,255,255,.28); border-radius: 3px; background: rgba(10,10,12,.78); box-shadow: 0 3px 10px rgba(0,0,0,.6); cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; }
+#tip { pointer-events: none; text-shadow: 0 1px 5px #000, 0 0 2px #000; }
+.carrying #hold, .carrying #drop { display: block; }
 @keyframes nudge { 50% { transform: translate(-50%, -5px); } }
 #mist { position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
 /* the page, laid out like the game's menus: the tag, a heading on the health bar's steel, a panel of LCD lines */
@@ -131,9 +140,25 @@ html:not(.lcd-on) .row > .sr, html:not(.lcd-on) .story > .sr { position: static;
 @media (max-width: 899px) { .bag { width: min(500px, 100%); } .bag ul { grid-template-columns: 1fr; } .bag .pod { --gw: 66px; } }
 @media (min-width: 900px) and (max-width: 1299px) { .bag ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 /* on a phone, a clear screen's height after the reels, so the train can be watched with nothing over it */
-.view { height: 0; }
-@media (max-width: 899px) { .view { height: 100svh; } }
-@media (min-width: 900px) { .mid { grid-template-columns: minmax(0, 500px) auto; justify-content: space-between; gap: 64px; } .menu { align-items: flex-start; } }
+.view { height: 100svh; touch-action: pan-y; }
+/* The wall: old brick that comes up from the bottom of the screen as the clear view scrolls in, low enough that the train
+   and its paint still show over it. It has a top to it (the coping, seen from a little above) and the things to pick up
+   stand there. The page passes over it. Tagged with the can and the marker. */
+#wall { --wh: clamp(160px, 25svh, 270px); --top: calc(var(--wh) * .15); position: fixed; left: 0; right: 0; bottom: 0; z-index: 0; height: var(--wh); overflow: hidden; pointer-events: none;
+  transform: translate3d(0, 104%, 0); will-change: transform; }
+#wall .wallrun { position: absolute; left: 0; top: var(--top); height: calc(100% - var(--top)); min-width: 100%; aspect-ratio: 8 / 1; background: #3a2019 url(media/wall/brick_wall.webp) 0 0 / auto 100% repeat-x; will-change: transform; }
+#wall .wallrun::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: var(--top); background: #6b3f31 url(media/wall/brick_top.webp) 0 0 / calc((var(--wh) - var(--top)) * 8) 100% repeat-x; box-shadow: 0 -10px 22px rgba(0,0,0,.55); }
+#wall canvas, #wall i { position: absolute; left: 0; top: 0; height: 100%; width: auto; aspect-ratio: 8 / 1; }
+#wall i { background: url(media/wall/brick_relief.webp) 0 0 / 100% 100% no-repeat; }
+#wall::after { content: ""; position: absolute; inset: var(--top) 0 0 0; background: linear-gradient(180deg, rgba(0,0,0,.34), rgba(0,0,0,0) 9%, rgba(0,0,0,0) 58%, rgba(0,0,0,.4)); }
+/* a wide screen: the menu at its full size beside the phone (the phone's column used to squeeze it to three quarters: "on pc
+   make this bigger, so its proper size"), and a size up again on a big one */
+@media (min-width: 900px) { .mid { grid-template-columns: min(500px, 46%) auto; justify-content: space-between; gap: 64px; } .menu { align-items: flex-start; } }
+@media (min-width: 900px) and (max-height: 820px) { .tag { width: min(380px, 32svh); } .mid { padding-top: 44px; } }   /* (a short window: the whole panel still fits) */
+@media (min-width: 1500px) and (min-height: 880px) {
+  .mid { width: min(1280px, 100% - 28px); grid-template-columns: 580px auto; } .menu { width: 100%; }
+  .panel { --lcd: 26px; border-width: 46px 46px 75px 46px; border-image-width: 46px 46px 75px 46px; } .story { --lcd: 21px; }
+}
 @media (max-width: 420px) { .panel { --lcd: 18px; border-width: 34px 30px 56px 30px; border-image-width: 34px 30px 56px 30px; } .story { --lcd: 13px; } }
 
 /* the health and stamina bars, as the game draws them: the paint in the trough, the frame over it */
@@ -222,6 +247,7 @@ footer .count:empty { display: none; }
 <body>
 <div id="intro" aria-hidden="true"><canvas></canvas><img class="soon" src="media/hud/soon.webp" alt=""><div class="skip">Tap to skip</div></div>
 <div id="train" aria-hidden="true"><div class="land"></div><img class="city" src="media/skyline.webp" alt=""><div class="scene"><div class="world"><div class="run"></div><div class="bed lay"></div><div class="rail lay r1"></div><div class="rail lay r2"></div><div class="rail lay r3"></div><div class="rail lay r4"></div><div class="wires lay"></div><div class="masts"></div></div></div></div>
+<div id="wall" aria-hidden="true"><div class="wallrun"><canvas width="3200" height="400"></canvas><i></i></div></div>
 <canvas id="mist" aria-hidden="true"></canvas>
 <main class="page">
   <div class="mid">
@@ -697,6 +723,114 @@ fetch('media/train/train.json').then(r => r.json()).then(d => {
     out.textContent = String(d.value).padStart(6, '0') + ' visitors';
   }).catch(() => {});
 })();
+// The wall. 3200 x 400 units whatever the screen, longer than a phone is wide: a drag along it walks along it. A line is
+// a can's ('c') or a marker's ('m'), drawn as it is made. It is everybody's wall, kept live by his homelab
+// (tools/wall_server.py, behind Cloudflare's tunnel); when that cannot be reached it is the visitor's own, kept in the
+// browser ("if it can't reach my server then it just has the individual loaded one"). A line's runs come from its own
+// name, so every page draws the same runs.
+(() => {
+  const view = document.querySelector('.view'), yard = document.getElementById('wall'); if (!view || !yard) return;
+  const run = yard.querySelector('.wallrun'), cv = yard.querySelector('canvas'), pen = cv.getContext('2d'), LW = 3200, LH = 400, KEY = 'eshays.wall.1', MOST = 90000;
+  // ---- where it is: up with the scroll, along with the hand
+  let rise = 0, off = 0, wh = 0, lip = 0;
+  const put = () => {
+    wh = yard.offsetHeight; lip = wh * .15; const r = view.getBoundingClientRect(); rise = Math.max(0, Math.min(1, (innerHeight - r.top) / (wh * 1.15)));
+    off = Math.max(0, Math.min(Math.max(0, run.offsetWidth - innerWidth), off));
+    yard.style.transform = 'translate3d(0,' + ((1 - rise) * 104).toFixed(2) + '%,0)'; run.style.transform = 'translate3d(' + -off.toFixed(1) + 'px,0,0)';
+  };
+  window.wallTop = () => rise > .02 ? innerHeight - wh * rise + lip * .62 : 0;      // where a thing's foot rests on its top
+  let asked = false; const ask = () => { if (!asked) { asked = true; requestAnimationFrame(() => { asked = false; put(); }); } };
+  addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); put();
+  let pan = null;
+  view.addEventListener('pointerdown', e => { if (e.button || rise < .6 || e.clientY < innerHeight - wh * rise + lip) return; pan = { x: e.clientX, s: off, id: e.pointerId }; });
+  addEventListener('pointermove', e => { if (pan && e.pointerId === pan.id) { off = pan.s - (e.clientX - pan.x); put(); } });
+  const done = e => { if (pan && e.pointerId === pan.id) pan = null; }; addEventListener('pointerup', done); addEventListener('pointercancel', done);
+  // ---- paint
+  const hash = (s, n) => { let h = 2166136261 ^ n; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); return ((h ^ (h >>> 15)) >>> 0) / 4294967296; };
+  const brushes = new Map(), RC = 15;
+  const brush = col => {
+    let b = brushes.get(col); if (b) return b;
+    b = document.createElement('canvas'); b.width = b.height = RC * 2; const g = b.getContext('2d'), f = g.createRadialGradient(RC, RC, 0, RC, RC, RC);
+    f.addColorStop(0, 'rgba(' + col + ',.6)'); f.addColorStop(.55, 'rgba(' + col + ',.38)'); f.addColorStop(1, 'rgba(' + col + ',0)');
+    g.fillStyle = f; g.fillRect(0, 0, RC * 2, RC * 2); brushes.set(col, b); return b;
+  };
+  const drip = (x, y, w, len, col) => { pen.strokeStyle = 'rgba(' + col + ',.9)'; pen.lineWidth = w; pen.lineCap = 'round'; pen.beginPath(); pen.moveTo(x, y); pen.lineTo(x, y + len); pen.stroke(); };
+  const ink = (s, from) => {                                         // a line's points, from that one on
+    const p = s.p, n = p.length >> 1, can = s.k === 'c';
+    for (let i = Math.max(0, from); i < n; i++) {
+      const x = p[i * 2], y = p[i * 2 + 1], x0 = i ? p[i * 2 - 2] : x, y0 = i ? p[i * 2 - 1] : y, h = hash(s.id, i);
+      if (can) {
+        const b = brush(s.c), d = Math.hypot(x - x0, y - y0), steps = Math.max(1, Math.ceil(d / 4));
+        for (let j = 1; j <= steps; j++) pen.drawImage(b, x0 + (x - x0) * j / steps - RC, y0 + (y - y0) * j / steps - RC);
+        const q = h * 6.283, r = RC * (.8 + 2 * hash(s.id, i + 7777)); pen.fillStyle = 'rgba(' + s.c + ',.5)'; pen.beginPath(); pen.arc(x + Math.cos(q) * r, y + Math.sin(q) * r * .8, .6 + h * 1.6, 0, 6.283); pen.fill();
+        if (h < .035) drip(x + (h * 40 - .7) * RC, y + RC * .4, 2 + h * 60, 18 + hash(s.id, i + 99) * 80, s.c);
+      } else {
+        pen.strokeStyle = 'rgba(' + s.c + ',.96)'; pen.lineWidth = 6.5; pen.lineCap = pen.lineJoin = 'round'; pen.beginPath(); pen.moveTo(x0, y0); pen.lineTo(x, y + .01); pen.stroke();
+        if (h < .11) drip(x, y + 2, 1.6 + h * 12, 16 + hash(s.id, i + 99) * 90, s.c);
+      }
+    }
+  };
+  // ---- the lines. With the wall's server answering (the meta tag names it), the wall is everybody's: its lines are read
+  // from there, mine are sent in pieces as I make them and other people's arrive as they make theirs. Without it (not
+  // named, down, or out of reach) the wall is this visitor's own, kept in this browser's store.
+  const API = (document.querySelector('meta[name="wall-server"]') || {}).content || '', me = Math.random().toString(36).slice(2, 10).padEnd(8, '0');
+  const byId = new Map(); let lines = [], count = 0, cur = null, dirty = false, shared = false, decided = false, chain = Promise.resolve();
+  const sound = s => s && (s.k === 'c' || s.k === 'm') && /^\d{1,3},\d{1,3},\d{1,3}$/.test(s.c) && Array.isArray(s.p) && s.p.length % 2 === 0 && s.p.length <= 6000 && s.p.every(Number.isFinite);
+  const own = () => {                                                // my own wall, from the store
+    try { for (const s of JSON.parse(localStorage.getItem(KEY) || '[]')) { if (!sound(s)) continue; const l = { id: 'w' + ++count, k: s.k, c: s.c, p: s.p, kept: true }; lines.push(l); ink(l, 0); } } catch (_) {}
+  };
+  const save = () => {
+    if (shared || !decided || !dirty) return; dirty = false;
+    let total = 0, from = lines.length; while (from > 0 && total + lines[from - 1].p.length <= MOST) total += lines[--from].p.length;     // (the oldest go when it is full)
+    if (from) lines = lines.slice(from);
+    try { localStorage.setItem(KEY, JSON.stringify(lines.map(l => ({ k: l.k, c: l.c, p: l.p })))); } catch (_) {}
+  };
+  const send = l => {                                                // what of a line of mine the server has not had yet
+    if (!shared || !l || l.sent === undefined) return;
+    while (l.sent < l.p.length) {
+      const piece = l.p.slice(l.sent, l.sent + 700), body = JSON.stringify({ id: l.id, k: l.k, c: l.c, p: piece }); l.sent += piece.length;
+      chain = chain.then(() => fetch(API + 'wall/stroke', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: body.length < 60000 })).catch(() => {});
+    }
+  };
+  const take = m => {                                                // somebody's line, or a piece of it (o: how much of the line came before the piece)
+    if (!m || typeof m.id !== 'string' || m.id.startsWith(me + '-') || !sound(m)) return;
+    let l = byId.get(m.id); if (!l) { l = { id: m.id, k: m.k, c: m.c, p: [] }; byId.set(m.id, l); }
+    const have = l.p.length, o = (m.o || 0) * 2; if (o > have) return;                          // (a piece missed: the next full read mends it)
+    const fresh = m.p.slice(have - o); if (!fresh.length || have + fresh.length > 6000) return;
+    l.p.push(...fresh); ink(l, have >> 1);
+  };
+  const read = () => fetch(API + 'wall/state').then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => { for (const s of d.strokes || []) take(s); });
+  if (API && window.EventSource && window.AbortController) {
+    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 7000);
+    fetch(API + 'wall/state', { signal: stop.signal }).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
+      clearTimeout(timer); shared = decided = true; for (const s of d.strokes || []) take(s);
+      for (const l of lines) send(l);                                 // (anything I drew while it was still answering)
+      const waiting = []; let live = false, broke = false;
+      const es = new EventSource(API + 'wall/events');
+      es.onmessage = e => { try { take(JSON.parse(e.data)); } catch (_) {} };
+      es.onerror = () => { broke = true; }; es.onopen = () => { if (broke) { broke = false; read().catch(() => {}); } };   // (back after a gap: read what was missed)
+    }).catch(() => { clearTimeout(timer); decided = true; own(); });
+  } else { decided = true; own(); }
+  setInterval(() => { save(); send(cur); }, 140); addEventListener('pagehide', save); document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+  const clearAt = (cx, cy) => {                                      // is the wall what shows at this point, and not something of the page over it?
+    for (const e of document.elementsFromPoint(cx, cy)) {
+      if (e.id === 'mist' || e.id === 'hold' || e.id === 'drop' || e.id === 'tip' || e.classList.contains('grab') || (e.parentNode && e.parentNode.classList && e.parentNode.classList.contains('grab'))) continue;
+      return e === view;
+    }
+    return false;
+  };
+  window.wallPaint = (cx, cy, col, size) => {
+    if (rise < .2 || cy < innerHeight - wh * rise + lip || cy > innerHeight || !clearAt(cx, cy)) { send(cur); cur = null; return false; }
+    const r = cv.getBoundingClientRect(), x = Math.round((cx - r.left) / r.width * LW), y = Math.round((cy - r.top) / r.height * LH);
+    if (x < 0 || x > LW) return true;                                // (past the wall's end: bare brick, nothing kept)
+    const k = size < .3 ? 'm' : 'c', now = performance.now();
+    if (!cur || cur.k !== k || cur.c !== col || now - cur.t > 320 || Math.hypot(x - cur.x, y - cur.y) > 140 || cur.p.length >= 2800) { send(cur); cur = { id: me + '-' + ++count, k, c: col, p: [], sent: 0, x, y, t: now }; lines.push(cur); }
+    else if (Math.hypot(x - cur.x, y - cur.y) < 2) { cur.t = now; return true; }
+    cur.p.push(x, y); cur.x = x; cur.y = y; cur.t = now; dirty = true; ink(cur, (cur.p.length >> 1) - 1);
+    return true;
+  };
+})();
+
 // The things by the line that can be picked up (he asked for a paint extinguisher, then "the spray can, the marker, the
 // stubby", then "remove the fire extinguisher"): they stand in a row on the ground (between the menu and the reels on a
 // wide screen, in a phone's clear view), each only while nothing of the page is over its spot. A thing is held by its top
@@ -704,6 +838,9 @@ fetch('media/train/train.json').then(r => r.json()).then(d => {
 //   the can: a line of paint in its own dark red        the marker: a thin hard line that runs
 //   the stubby: thrown, it flies at the train and smashes there (beer down the side); a fresh one rolls in. Any throw
 //   that is not hopeless finds the train ("easier to throw and usually always hits the train unless it's a really bad throw").
+// The can and the marker are picked up with a click and stay in the hand; they spray or write only while the button (or
+// a finger) is down ("make it write or spray on click, another way to drop it"). They are dropped with the Drop chip
+// that waits where the thing stood, a right click, or Escape. The stubby is dragged and thrown as before.
 // Let go, a thing falls, bounces, and tumbles end over end back to where it stood.
 (() => {
   const mist = document.getElementById('mist'); if (!mist || !window.PointerEvent) return;
@@ -715,24 +852,26 @@ fetch('media/train/train.json').then(r => r.json()).then(d => {
     { src: 'media/ext/marker.webp', ar: .135, mm: 142, com: [.5, .55], grip: [.5, .02], foot: 1, half: .5, at: [0, 28], does: 'draw', size: .15, drip: .15, puff: 0, step: 1.4, cols: ['12,12,14'] },
     { src: 'media/ext/stubby.webp', ar: .3591, mm: 180, com: [.5, .6], grip: [.5, .05], foot: 1, half: .46, at: [34, 56], does: 'throw' },
   ];
+  const make = (id, text) => { const e = document.createElement('div'); e.id = id; e.setAttribute('aria-hidden', 'true'); if (text) e.textContent = text; document.body.appendChild(e); return e; };
+  const sheet = make('hold'), chip = make('drop', 'Drop'), tip = make('tip');
   let after = mist;
   const things = KINDS.map(k => {
     let el; { el = document.createElement('div'); el.className = 'grab'; el.setAttribute('aria-hidden', 'true'); const im = new Image(); im.alt = ''; im.draggable = false; im.src = k.src; el.appendChild(im);
       if (k.label) { const sp = document.createElement('span'); sp.textContent = k.label; el.appendChild(sp); } after.after(el); after = el; }
     el.style.transformOrigin = k.com[0] * 100 + '% ' + k.com[1] * 100 + '%';
-    return { k, el, ew: 0, eh: 0, Lh: 0, Wh: 0, NX: 0, NY: 0, L: 1, REST: 0, hx: 0, px: 0, py: 0, a: 0, vx: 0, vy: 0, w: 0, tx: 0, ty: 0, Px: 0, Py: 0, qx: 0, qy: 0, sc: 1, hvx: 0, hvy: 0, aim: null, fx: 0, fy: 0, mode: 'home', tm: 0, r0: 0, a0: 0, aT: 0, D: 0, T: 1, hit: null, paint: 0, col: k.cols ? k.cols[0] : '', touch: false };
+    return { k, el, ew: 0, eh: 0, Lh: 0, Wh: 0, NX: 0, NY: 0, L: 1, REST: 0, hx: 0, px: 0, py: 0, a: 0, vx: 0, vy: 0, w: 0, tx: 0, ty: 0, Px: 0, Py: 0, qx: 0, qy: 0, sc: 1, hvx: 0, hvy: 0, aim: null, fx: 0, fy: 0, mode: 'home', tm: 0, r0: 0, a0: 0, aT: 0, D: 0, T: 1, hit: null, paint: 0, col: k.cols ? k.cols[0] : '', on: false, touch: false };
   });
-  let base = 0, going = false, last = 0, dpr = 1; const puffs = [];
+  let base = 0, onWall = false, going = false, last = 0, dpr = 1, carried = null, taught = false, dropped = -1e9; const puffs = [];
   const reach = t => Math.abs(Math.cos(t.a)) * t.Lh + Math.abs(Math.sin(t.a)) * t.Wh;        // how far under its middle its lowest corner is
   const draw = t => { t.el.style.transform = 'translate3d(' + (t.px - t.ew * t.k.com[0]).toFixed(1) + 'px,' + (t.py - t.eh * t.k.com[1]).toFixed(1) + 'px,0) rotate(' + t.a.toFixed(4) + 'rad)' + (t.sc !== 1 ? ' scale(' + t.sc.toFixed(3) + ')' : ''); };
   const place = () => {                                                                // where they stand, for this screen and this scroll
     const W = innerWidth, VH = innerHeight, wide = W >= 900, menu = document.querySelector('.menu'), dev = document.getElementById('reels');
     const fl = document.querySelector(wide ? '.bag' : '.stripe') || document.querySelector('.stripe');
-    let c = W * .16; if (wide && menu && dev) { const l = menu.getBoundingClientRect().right, r = dev.getBoundingClientRect().left; c = r - l > 250 ? (l + r) / 2 : Math.max(120, menu.getBoundingClientRect().left / 2); }
+    let c = W * .16; if (wide && menu && dev) { const l = menu.getBoundingClientRect().right, r = dev.getBoundingClientRect().left; c = r - l > 140 ? (l + r) / 2 : Math.max(120, menu.getBoundingClientRect().left / 2); }
     base = Math.min(VH * (wide ? .9 : .94), fl ? fl.getBoundingClientRect().top - (wide ? 14 : 6) : VH);
     const st = document.querySelector('.stripe'), sy = st ? st.getBoundingClientRect().top : VH, wl = window.wallTop ? window.wallTop() : 0;
     if (wide && base < 110) { base = Math.min(VH * .94, sy - 6); c = W * .12; }                 // (the cards gone up off the screen: they stand by the stripe)
-    if (wl && sy > wl + 24) { base = wl + 5; c = W * (wide ? .12 : .16); }                     // (on the wall test's wall, while it is up)
+    onWall = !!wl && sy > wl + 24; if (onWall) { base = wl; c = W * (wide ? .12 : .16); }       // (on the wall's top, while it is up)
     for (const t of things) {
       const k = t.k, eh = (wide ? .4 : .35) * k.mm, ew = eh * k.ar;       // (px to the mm)
       if (ew !== t.ew) { t.ew = ew; t.eh = eh; t.el.style.width = ew.toFixed(1) + 'px'; t.el.style.height = eh.toFixed(1) + 'px'; t.Lh = eh * (k.foot - k.com[1]); t.Wh = ew * k.half;
@@ -740,13 +879,14 @@ fetch('media/train/train.json').then(r => r.json()).then(d => {
       t.hx = c + k.at[wide ? 0 : 1];
       if (t.mode === 'home') { t.px = t.hx; t.py = base - t.Lh; t.a = 0; t.sc = 1; draw(t); }
     }
+    if (carried) chip.style.transform = 'translate3d(' + Math.max(44, Math.min(W - 44, carried.hx)).toFixed(0) + 'px,' + Math.max(40, Math.min(VH - 8, base - 10)).toFixed(0) + 'px,0) translate(-50%,-100%)';
   };
   const clear = t => {                                                                 // is its spot free of the page's own things?
     if (!root.classList.contains('live')) return false;
     const ok = e => !e || e === root || e === document.body || e.classList.contains('page') || e.classList.contains('mid') || e.classList.contains('view');
     for (const [x, y] of [[t.hx, base - 3], [t.hx, base - t.Lh], [t.hx, base - 2 * t.Lh], [t.hx - t.ew * .45, base - t.Lh], [t.hx + t.ew * .45, base - t.Lh]]) {
       if (y < 0 || y > innerHeight) return false;
-      const e = document.elementsFromPoint(x, y).find(e => !e.classList.contains('grab') && !(e.parentNode && e.parentNode.classList && e.parentNode.classList.contains('grab'))); if (!ok(e)) return false;
+      const e = document.elementsFromPoint(x, y).find(e => e.id !== 'hold' && e.id !== 'drop' && e.id !== 'tip' && !e.classList.contains('grab') && !(e.parentNode && e.parentNode.classList && e.parentNode.classList.contains('grab'))); if (!ok(e)) return false;
     }
     return true;
   };
@@ -755,7 +895,7 @@ fetch('media/train/train.json').then(r => r.json()).then(d => {
   const spray = t => {                                                                 // out of the nozzle (or off the tip) in his hand, onto the train just past it
     const k = t.k, nx = t.Px, ny = t.Py, lift = t.touch ? 46 : k.does === 'draw' ? 0 : 12, hx2 = nx, hy2 = ny - lift;
     const from = t.hit || [hx2, hy2], d = Math.hypot(hx2 - from[0], hy2 - from[1]), steps = Math.max(1, Math.min(70, Math.ceil(d / k.step)));
-    for (let n = 1; n <= steps; n++) {                                                  // (onto the brick wall where there is one in front: the wall test, not on the live page)
+    for (let n = 1; n <= steps; n++) {                                                  // (onto the brick wall where it is in front, else the train)
       const X = from[0] + (hx2 - from[0]) * n / steps, Y = from[1] + (hy2 - from[1]) * n / steps;
       (window.wallPaint && window.wallPaint(X, Y, t.col, k.size)) || (window.trainPaint && window.trainPaint(X, Y, t.col, k.size, k.drip));
     }
@@ -799,7 +939,11 @@ fetch('media/train/train.json').then(r => r.json()).then(d => {
       }
       let da = Math.atan2(t.py - t.Py, t.px - t.Px) - t.REST - t.a; da -= Math.round(da / 6.2832) * 6.2832; t.a += da; t.w = da / dt;
       t.vx = (t.px - t.qx) / h; t.vy = (t.py - t.qy) / h;
-      if (t.k.does !== 'throw') spray(t);
+      if (t.on) spray(t);
+      if (t === carried && !taught) tip.style.transform = 'translate3d(' + Math.min(t.Px + 18, innerWidth - 132).toFixed(0) + 'px,' + Math.max(8, t.Py - 34).toFixed(0) + 'px,0)';
+    } else if (t.mode === 'drop') {                                                             // let go over the wall: down in front of it and gone; another comes
+      t.vy += G * dt; t.px += t.vx * dt; t.py += t.vy * dt; t.a += t.w * dt;
+      if (t.py > innerHeight + t.eh) { t.el.classList.remove('on'); t.el.classList.add('gone'); t.mode = 'gone'; t.tm = .55; }
     } else if (t.mode === 'fall') {
       t.vy += G * dt; t.px += t.vx * dt; t.py += t.vy * dt; t.a += t.w * dt;
       if (t.px < t.Wh) { t.px = t.Wh; t.vx = Math.abs(t.vx) * .5; } else if (t.px > innerWidth - t.Wh) { t.px = innerWidth - t.Wh; t.vx = -Math.abs(t.vx) * .5; }
@@ -819,7 +963,7 @@ fetch('media/train/train.json').then(r => r.json()).then(d => {
       }
     } else if (t.mode === 'gone') {                                                             // and another one rolls in from the side
       t.tm += dt;
-      if (t.tm > .9) { t.sc = 1; t.px = t.hx > innerWidth / 2 ? innerWidth + 50 : -50; t.py = base - t.Wh; t.a = 0; home(t, 0); if (!t.aT && !t.a0) t.a0 = 6.2832 * (t.D < 0 ? 1 : -1);
+      if (t.tm > .9) { t.sc = 1; t.px = (onWall ? Math.random() < .5 : t.hx > innerWidth / 2) ? innerWidth + 50 : -50; t.py = base - t.Wh; t.a = 0; home(t, 0); if (!t.aT && !t.a0) t.a0 = 6.2832 * (t.D < 0 ? 1 : -1);   // (along the wall's top from either side)
         t.a0 -= t.aT; t.aT = 0; draw(t); t.el.classList.remove('gone'); t.el.classList.add('on'); }
     } else if (t.mode === 'roll') {
       t.tm += dt; const u = Math.min(1, t.tm / t.T), q = 1 - Math.pow(1 - u, 3);
@@ -839,28 +983,53 @@ fetch('media/train/train.json').then(r => r.json()).then(d => {
     requestAnimationFrame(tick);
   };
   const go = () => { if (!going) { going = true; last = performance.now(); requestAnimationFrame(tick); } };
+  const fall = t => {                                                                  // out of the hand
+    t.el.classList.remove('held'); t.hit = null; t.on = false; place();
+    if (t.k.does === 'throw' && Math.hypot(t.hvx, t.hvy) > Math.hypot(t.vx, t.vy)) { t.vx = t.hvx; t.vy = t.hvy; }
+    t.vx = Math.max(-1500, Math.min(1500, t.vx)); t.vy = Math.max(-1700, Math.min(1500, t.vy)); t.w = Math.max(-14, Math.min(14, t.w));
+    // a throw: the hand moving at all and not straight at the ground. It goes for the train nearest to where it was sent.
+    const sp = Math.hypot(t.vx, t.vy);
+    if (t.k.does === 'throw' && sp > 110 && !(t.vy > 0 && t.vy > Math.abs(t.vx) * 1.6)) {
+      t.mode = 'fly'; t.tm = 0; t.fx = t.px; t.fy = t.py; if (Math.abs(t.w) < 5) t.w = t.vx < 0 ? -9 : 9;
+      t.aim = window.trainAim ? window.trainAim(t.px + t.vx * .3, t.py + t.vy * .3 - 20, Math.max(innerWidth, innerHeight) * .45) : null;
+    }
+    else t.mode = onWall ? 'drop' : 'fall';
+  };
+  // a tool in the hand: it follows the pointer, paints while a press lasts, and is let go by the chip, a right click or Escape
+  const follow = e => { const t = carried; if (t) { t.tx = e.clientX; t.ty = e.clientY; } };
+  const press = e => {
+    const t = carried; if (!t) return;
+    if (e.button === 2 || (e.target && e.target.id === 'drop')) { e.preventDefault(); letGo(); return; }
+    if (e.button) return; e.preventDefault();
+    t.touch = e.pointerType === 'touch'; t.tx = e.clientX; t.ty = e.clientY;
+    const dx = t.tx - t.Px, dy = t.ty - t.Py; if (Math.hypot(dx, dy) > 40) { t.Px += dx; t.Py += dy; t.px += dx; t.py += dy; t.qx += dx; t.qy += dy; }   // (a finger down somewhere else: it is there at once, with no streak on the way)
+    t.on = true; t.hit = null; if (!taught) { taught = true; tip.style.display = 'none'; }
+  };
+  const release = () => { if (carried) { carried.on = false; carried.hit = null; } };
+  const key = e => { if (e.key === 'Escape') letGo(); };
+  const letGo = () => {
+    const t = carried; if (!t) return; carried = null; dropped = performance.now(); root.classList.remove('carrying'); tip.style.display = 'none';
+    removeEventListener('pointermove', follow); removeEventListener('pointerdown', press, true); removeEventListener('pointerup', release); removeEventListener('pointercancel', release); removeEventListener('keydown', key);
+    fall(t);
+  };
+  addEventListener('contextmenu', e => { if (carried || performance.now() - dropped < 500) e.preventDefault(); });
   for (const t of things) {
+    const tool = t.k.does !== 'throw';
     const move = e => { t.tx = e.clientX; t.ty = e.clientY; };
-    const drop = () => {
-      if (t.mode !== 'held') return; removeEventListener('pointermove', move); removeEventListener('pointerup', drop); removeEventListener('pointercancel', drop);
-      t.el.classList.remove('held'); t.hit = null; place();
-      if (t.k.does === 'throw' && Math.hypot(t.hvx, t.hvy) > Math.hypot(t.vx, t.vy)) { t.vx = t.hvx; t.vy = t.hvy; }
-      t.vx = Math.max(-1500, Math.min(1500, t.vx)); t.vy = Math.max(-1700, Math.min(1500, t.vy)); t.w = Math.max(-14, Math.min(14, t.w));
-      // a throw: the hand moving at all and not straight at the ground. It goes for the train nearest to where it was sent.
-      const sp = Math.hypot(t.vx, t.vy);
-      if (t.k.does === 'throw' && sp > 110 && !(t.vy > 0 && t.vy > Math.abs(t.vx) * 1.6)) {
-        t.mode = 'fly'; t.tm = 0; t.fx = t.px; t.fy = t.py; if (Math.abs(t.w) < 5) t.w = t.vx < 0 ? -9 : 9;
-        t.aim = window.trainAim ? window.trainAim(t.px + t.vx * .3, t.py + t.vy * .3 - 20, Math.max(innerWidth, innerHeight) * .45) : null;
-      }
-      else t.mode = 'fall';
-    };
+    const drop = () => { if (t.mode !== 'held') return; removeEventListener('pointermove', move); removeEventListener('pointerup', drop); removeEventListener('pointercancel', drop); fall(t); };
     t.el.addEventListener('pointerdown', e => {
-      if (e.button || t.mode === 'gone' || t.mode === 'fly') return; e.preventDefault(); try { t.el.setPointerCapture(e.pointerId); } catch (_) {}
+      if (e.button || carried || t.mode === 'held' || t.mode === 'gone' || t.mode === 'fly') return; e.preventDefault();
+      if (!tool) try { t.el.setPointerCapture(e.pointerId); } catch (_) {}
       place();
       if (t.mode === 'home' && t.k.cols) t.col = t.k.cols[t.paint++ % t.k.cols.length];
       const c = Math.cos(t.a), n = Math.sin(t.a); t.Px = t.px + t.NX * c - t.NY * n; t.Py = t.py + t.NX * n + t.NY * c; t.qx = t.px; t.qy = t.py;   // its top, where it is now: it comes to the hand
-      t.mode = 'held'; t.sc = 1; t.touch = e.pointerType === 'touch'; t.el.classList.add('held', 'on'); root.classList.add('grabbed'); t.tx = e.clientX; t.ty = e.clientY; t.vx = t.vy = t.hvx = t.hvy = 0; t.hit = null;
-      addEventListener('pointermove', move); addEventListener('pointerup', drop); addEventListener('pointercancel', drop); go();
+      t.mode = 'held'; t.sc = 1; t.on = false; t.touch = e.pointerType === 'touch'; t.el.classList.add('held', 'on'); root.classList.add('grabbed'); t.tx = e.clientX; t.ty = e.clientY; t.vx = t.vy = t.hvx = t.hvy = 0; t.hit = null;
+      if (tool) {
+        carried = t; root.classList.add('carrying'); tip.textContent = t.k.does === 'draw' ? 'Hold to write' : 'Hold to spray'; tip.style.display = taught ? 'none' : 'block'; place();
+        addEventListener('pointermove', follow); addEventListener('pointerdown', press, true); addEventListener('pointerup', release); addEventListener('pointercancel', release); addEventListener('keydown', key);
+      }
+      else { addEventListener('pointermove', move); addEventListener('pointerup', drop); addEventListener('pointercancel', drop); }
+      go();
     });
     t.el.addEventListener('dragstart', e => e.preventDefault());
   }
