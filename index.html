@@ -39,6 +39,7 @@ img, video { max-width: 100%; display: block; }
 #train .world { position: absolute; left: 50%; top: 36%; width: 0; height: 44%; transform-style: preserve-3d; transform: rotateY(-27deg); }
 #train .run { position: absolute; left: 0; top: 0; width: 0; height: 100%; transform-style: preserve-3d; }
 #train .run img { position: absolute; left: 0; top: 0; max-width: none; will-change: transform; }
+#train .run .face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 #train .floor { position: absolute; top: 100%; height: calc(var(--h) * 2.6); transform-origin: 0 0; transform: rotateX(90deg); background:
   linear-gradient(180deg, rgba(0,0,0,0) calc(var(--h) * .7), #57524c calc(var(--h) * .7), #cbc4b8 calc(var(--h) * .708), #6b655e calc(var(--h) * .724), rgba(0,0,0,0) calc(var(--h) * .724),
     rgba(0,0,0,0) calc(var(--h) * 1.004), #57524c calc(var(--h) * 1.004), #cbc4b8 calc(var(--h) * 1.012), #6b655e calc(var(--h) * 1.028), rgba(0,0,0,0) calc(var(--h) * 1.028)),
@@ -83,6 +84,9 @@ canvas.lcd { display: block; }
 .story canvas.lcd + canvas.lcd { margin-top: 4px; }
 .lcd-on .row > .sr, .lcd-on .story > .sr { position: absolute; }
 html:not(.lcd-on) .row > .sr, html:not(.lcd-on) .story > .sr { position: static; width: auto; height: auto; clip-path: none; white-space: normal; }
+/* on a phone, a clear screen's height after the reels, so the train can be watched with nothing over it */
+.view { height: 0; }
+@media (max-width: 899px) { .view { height: 100svh; } }
 .chip { position: absolute; z-index: 3; top: 14px; right: 14px; width: 104px; aspect-ratio: 344 / 128; background: url(media/hud/chip.webp) 0 0 / 100% 100% no-repeat; display: grid; place-items: center; padding-bottom: 9px; font-family: Oswald, sans-serif; font-size: 12.5px; letter-spacing: .1em; color: var(--gold); }
 @media (min-width: 900px) { .mid { grid-template-columns: minmax(0, 500px) auto; justify-content: space-between; gap: 64px; } .menu { align-items: flex-start; } .chip { top: 20px; right: 24px; width: 120px; font-size: 14px; padding-bottom: 10px; } }
 @media (max-width: 420px) { .panel { --lcd: 18px; border-width: 34px 30px 56px 30px; border-image-width: 34px 30px 56px 30px; } .story { --lcd: 13px; } }
@@ -180,7 +184,7 @@ footer .count:empty { display: none; }
       <img class="tag" src="media/logo.png" alt="ESHAYS">
       <h1><i><b></b><u></u></i><img class="words" src="media/hud/soon.webp" alt="Coming soon"><img class="frame" src="media/hud/head.webp" alt=""></h1>
       <div class="panel" id="links" data-cols="26">
-        <p class="story" data-wrap data-lcd="The story of a young adlay and his mate Shayno as they traverse the landscape of a fictional Western Sydney town, Mt Blackrith. Trying to make a name for themselves in the graffiti underworld whilst they are being targeted in Prime Minister Almo&#39;s latest citywide surveillance scheme."><span class="sr">The story of a young adlay and his mate Shayno as they traverse the landscape of a fictional Western Sydney town, Mt Blackrith. Trying to make a name for themselves in the graffiti underworld whilst they are being targeted in Prime Minister Almo&#39;s latest citywide surveillance scheme.</span></p>
+        <p class="story" data-wrap data-lcd="The story of a young adlay and his mate Shayno as they traverse the landscape of a fictional Western Sydney town, Mt&nbsp;Blackrith. Trying to make a name for themselves in the graffiti underworld whilst they are being targeted in Prime Minister Almo&#39;s latest citywide surveillance scheme."><span class="sr">The story of a young adlay and his mate Shayno as they traverse the landscape of a fictional Western Sydney town, Mt&nbsp;Blackrith. Trying to make a name for themselves in the graffiti underworld whilst they are being targeted in Prime Minister Almo&#39;s latest citywide surveillance scheme.</span></p>
         <a class="row pick on" href="https://www.instagram.com/eshays.dev/" target="_blank" rel="noopener" data-lcd="> Follow on Instagram"><span class="sr">Follow on Instagram</span></a>
         <a class="row pick" href="mailto:eshaysdev@pm.me" data-lcd="Mail eshaysdev@pm.me"><span class="sr">Contact: eshaysdev@pm.me</span></a>
       </div>
@@ -229,6 +233,7 @@ footer .count:empty { display: none; }
       </div>
     </div>
   </div>
+  <div class="view" aria-hidden="true"></div>
   <div class="stripe" aria-hidden="true"><div>
     <span>Coming soon</span>&#9679;<span>Eshays</span>&#9679;<span>Coming soon</span>&#9679;<span>Eshays</span>&#9679;<span>Coming soon</span>&#9679;<span>Eshays</span>&#9679;<span>Coming soon</span>&#9679;<span>Eshays</span>&#9679;
     <span>Coming soon</span>&#9679;<span>Eshays</span>&#9679;<span>Coming soon</span>&#9679;<span>Eshays</span>&#9679;<span>Coming soon</span>&#9679;<span>Eshays</span>&#9679;<span>Coming soon</span>&#9679;<span>Eshays</span>&#9679;
@@ -367,6 +372,7 @@ footer .count:empty { display: none; }
   const scene = yard.querySelector('.scene'), world = yard.querySelector('.world'), run = yard.querySelector('.run'), floor = yard.querySelector('.floor');
   const N = 195, SHAPE = 2048 / 768, ROLL = .55, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const start = +new URLSearchParams(location.search).get('car') || Math.floor(Math.random() * N), tiles = new Map();   // (?car=12 starts at that tile, for stills)
+  const faces = new Map(), byTile = new Map(); let face = null;   // the cabs' front faces: train.json says where each stands along the train
   let W = 0, VH = 0, H = 0, TW = 0, far = 0, near = 0, x = 0, last = 0;
   const size = () => {
     const w = yard.clientWidth, vh = yard.clientHeight; if ((w === W && vh === VH) || vh < 50) return;
@@ -379,15 +385,30 @@ footer .count:empty { display: none; }
     far = w2 * P / (P * c - w2 * s); near = w2 * P / (P * c + w2 * s);
     yard.style.setProperty('--h', h + 'px'); scene.style.perspective = P + 'px';
     floor.style.left = -far + 'px'; floor.style.width = far + near + 'px';
-    tiles.forEach(im => im.remove()); tiles.clear();
+    tiles.forEach(im => im.remove()); tiles.clear(); faces.forEach(im => im.remove()); faces.clear();
   };
   const lay = () => {
     const k0 = Math.floor((x - near) / TW), k1 = Math.floor((x + far) / TW) + 1;   // one more at the far end, loading before it shows
     for (const [k, im] of tiles) if (k < k0 || k > k1) { im.remove(); tiles.delete(k); }
+    for (const [key, im] of faces) if (im.k < k0 || im.k > k1) { im.remove(); faces.delete(key); }
+    const sc = TW / 2048;
     for (let k = k0; k <= k1; k++) {
+      const i = ((start - k) % N + N) % N, left = Math.round(x) - (k + 1) * TW;
       let im = tiles.get(k);
-      if (!im) { im = new Image(); im.alt = ''; im.style.width = TW + 'px'; im.style.height = H + 'px'; im.src = 'media/train/t_' + String(((start - k) % N + N) % N).padStart(2, '0') + '.webp'; run.appendChild(im); tiles.set(k, im); }
-      im.style.transform = 'translate3d(' + (Math.round(x) - (k + 1) * TW) + 'px,0,0)';
+      if (!im) { im = new Image(); im.alt = ''; im.style.width = TW + 'px'; im.style.height = H + 'px'; im.src = 'media/train/t_' + String(i).padStart(2, '0') + '.webp'; run.appendChild(im); tiles.set(k, im); }
+      im.style.transform = 'translate3d(' + left + 'px,0,0)';
+      // A cab's face is a plane hinged on the side's raked front edge and running back across the train, so it shows past the
+      // end of the side from where he stands. One faces each way a set; only the one turned towards him is drawn.
+      for (const [off, dir, j] of byTile.get(i) || []) {
+        let f = faces.get(k + ':' + j);
+        if (!f) {
+          f = new Image(); f.alt = ''; f.className = 'face'; f.k = k; f.src = 'media/train/front.webp';
+          f.style.width = face.w * sc + 'px'; f.style.height = face.h * sc + 'px'; f.style.transformOrigin = (dir > 0 ? '0' : '100%') + ' 100%';
+          run.appendChild(f); faces.set(k + ':' + j, f);
+        }
+        const fx = left + off * sc - (dir > 0 ? 0 : face.w * sc), fy = (face.foot - face.h) * sc;
+        f.style.transform = 'translate3d(' + fx + 'px,' + fy + 'px,0) rotateZ(' + -dir * face.rake + 'deg) rotateY(' + dir * 90 + 'deg)';
+      }
     }
   };
   const frame = now => {
@@ -398,6 +419,11 @@ footer .count:empty { display: none; }
   size(); lay();
   addEventListener('resize', () => { size(); lay(); });
   if (!still) requestAnimationFrame(frame);
+  fetch('media/train/train.json').then(r => r.json()).then(d => {
+    if (!d.face || d.n !== N) return;
+    d.face.at.forEach(([at, dir], j) => { const i = Math.floor(at / 2048) % N; if (!byTile.has(i)) byTile.set(i, []); byTile.get(i).push([at - i * 2048, dir, j]); });
+    face = d.face; lay();
+  }).catch(() => {});
   const clock = document.querySelector('.hudclock'), tick = () => { const d = new Date(), h = d.getHours(); clock.textContent = (h % 12 || 12) + ':' + String(d.getMinutes()).padStart(2, '0') + (h < 12 ? ' AM' : ' PM'); };
   if (clock) { tick(); setInterval(tick, 20000); }
 })();
