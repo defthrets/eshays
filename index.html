@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ESHAYS - coming soon</title>
-<meta name="description" content="Eshays. Life as an eshay in Western Sydney: bomb the town, rack your paint, break into the train yard, leg it from the cops. Coming soon.">
+<meta name="description" content="Eshays. The story of a young adlay and his mate Shayno as they traverse the landscape of a fictional Western Sydney town trying to make a name for themselves in the graffiti underworld whilst they are being targeted in the Prime Minister&#39;s latest citywide surveillance scheme. Coming soon.">
 <meta property="og:title" content="ESHAYS - coming soon">
-<meta property="og:description" content="Life as an eshay in Western Sydney. Coming soon.">
+<meta property="og:description" content="The story of a young adlay and his mate Shayno as they traverse the landscape of a fictional Western Sydney town trying to make a name for themselves in the graffiti underworld whilst they are being targeted in the Prime Minister&#39;s latest citywide surveillance scheme. Coming soon.">
 <meta property="og:image" content="https://eshays.dev/media/card.jpg">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#16181D">
@@ -16,30 +16,90 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@700&text=%E3%80%90%E3%80%91%E3%82%A4%E3%82%B9%E3%83%83%E3%83%87%E3%83%88%E3%83%9C%E3%83%A9%E3%83%AC%E3%83%BC%E5%AE%9F%E8%A1%8C&display=swap" rel="stylesheet">
 <link rel="preload" href="media/logo.png" as="image">
-<link rel="preload" href="fonts/Anton-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="fonts/Oswald-SemiBold.ttf" as="font" type="font/ttf" crossorigin>
 <style>
-@font-face { font-family: Anton; src: url(fonts/Anton-Regular.ttf); font-display: swap; }
 @font-face { font-family: Oswald; src: url(fonts/Oswald-SemiBold.ttf); font-display: swap; }
-:root { --ink: #16181D; --line: #3A3E48; --bone: #F4F1EA; --dust: #B9B3A6; --amber: #FF9A38; --pink: #FF3FA4; --yellow: #FFD23F; }
+:root { --ink: #0F0F12; --line: #3A3E48; --bone: #F5F0E0; --dust: #B9B3A6; --amber: #FF9A38; --pink: #FF3FA4; --gold: #FFC21A; }
 * { box-sizing: border-box; }
-html, body { margin: 0; }
+html, body { margin: 0; background: #0b0b0e; }
 #reels { scroll-margin-top: 40px; }
-body { background: var(--ink); color: var(--bone); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+body { color: var(--bone); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
 img, video { max-width: 100%; display: block; }
-.page { position: relative; min-height: 100svh; display: flex; flex-direction: column; overflow: hidden; }
-.page > img.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 40% 50%; }
-.page::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(22,24,29,.62), rgba(22,24,29,.35) 40%, rgba(22,24,29,.92)); }
-.mid { position: relative; z-index: 2; flex: 1; width: min(1100px, 100% - 32px); margin-inline: auto; display: grid; gap: 36px; align-items: center; padding: 56px 0 30px; grid-template-columns: 1fr; justify-items: center; text-align: center; }
-.tag { width: min(520px, 84vw, 44svh); filter: drop-shadow(0 6px 26px rgba(0,0,0,.65)); }
-.tag { margin-inline: auto; }
-h1 { font-family: Anton, Impact, sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: .05em; line-height: 1; margin: 22px 0 0; font-size: clamp(2.8rem, 11vw, 5.4rem); color: var(--yellow); text-shadow: 0 4px 0 #16181D; }
-.line { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .26em; font-size: clamp(.8rem, 2.6vw, 1rem); margin: 14px 0 0; color: var(--bone); }
-.sub { margin: 12px auto 0; max-width: 34ch; color: var(--bone); opacity: .9; font-size: 1.02rem; }
-.btns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; justify-content: center; }
-.btns:empty { display: none; }
-.btn { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .16em; font-size: .9rem; text-decoration: none; padding: 14px 22px; background: var(--pink); color: #16181D; border: 2px solid var(--pink); transition: transform .15s; }
-.btn:hover { transform: translateY(-2px); }
-@media (min-width: 900px) { .mid { grid-template-columns: 1fr auto; gap: 64px; } }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* the train rolling past: the game's Tangara cars, with every graffiti picture the game has on their sides (media/train, made by
+   tools/train_side.py and tools/make_train.py), stood up in perspective so the train comes out of the distance on the left and goes
+   past close on the right; the next track and its ballast in front of it, dusk behind. He stands still and watches it go. */
+#train { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; overflow: hidden; z-index: 0; pointer-events: none; --h: 600px;
+  background: linear-gradient(180deg, #1d1a3a 0%, #4a2f58 22%, #a4563f 44%, #e58f45 56%, #f7bd6a 61.6%, #141417 62%, #0d0d10 100%); }
+/* the city on the horizon behind the line: the tower, the bridge, the office towers at dusk (media/skyline.svg, tools/make_skyline.py) */
+#train .city { position: absolute; left: 56%; bottom: 38%; height: 50%; width: auto; max-width: none; transform: translateX(-50%); }
+#train .scene { position: absolute; inset: 0; perspective: 1200px; perspective-origin: 50% 62%; }
+#train .world { position: absolute; left: 50%; top: 31%; width: 0; height: 50%; transform-style: preserve-3d; transform: rotateY(-27deg); }
+#train .run { position: absolute; left: 0; top: 0; width: 0; height: 100%; transform-style: preserve-3d; }
+#train .run img { position: absolute; left: 0; top: 0; max-width: none; will-change: transform; }
+#train .floor { position: absolute; top: 100%; height: calc(var(--h) * 2.6); transform-origin: 0 0; transform: rotateX(90deg); background:
+  linear-gradient(180deg, rgba(0,0,0,0) calc(var(--h) * .7), #57524c calc(var(--h) * .7), #cbc4b8 calc(var(--h) * .708), #6b655e calc(var(--h) * .724), rgba(0,0,0,0) calc(var(--h) * .724),
+    rgba(0,0,0,0) calc(var(--h) * 1.004), #57524c calc(var(--h) * 1.004), #cbc4b8 calc(var(--h) * 1.012), #6b655e calc(var(--h) * 1.028), rgba(0,0,0,0) calc(var(--h) * 1.028)),
+  repeating-linear-gradient(90deg, #2b2521 0, #3a322b calc(var(--h) * .05), rgba(0,0,0,0) calc(var(--h) * .05), rgba(0,0,0,0) calc(var(--h) * .14)) 0 calc(var(--h) * .58) / 100% calc(var(--h) * .57) no-repeat,
+  radial-gradient(rgba(255,255,255,.07) 1px, rgba(0,0,0,0) 1.6px) 0 0 / 9px 7px,
+  radial-gradient(rgba(0,0,0,.28) 1.2px, rgba(0,0,0,0) 1.8px) 4px 3px / 11px 8px,
+  linear-gradient(180deg, #090808 0, #2a2725 6%, #3b3733 28%, #302d2a 100%); }
+#train::before { content: ""; position: absolute; inset: 0; z-index: 1; background: #f0a26a; mix-blend-mode: multiply; opacity: .32; }
+#train::after { content: ""; position: absolute; inset: 0; z-index: 2; background:
+  radial-gradient(ellipse at 50% 46%, rgba(8,7,12,0) 30%, rgba(8,7,12,.46) 100%),
+  linear-gradient(90deg, rgba(10,8,14,.36), rgba(10,8,14,.08) 42%, rgba(10,8,14,0) 70%),
+  linear-gradient(180deg, rgba(24,12,34,.34), rgba(20,12,10,.12) 34%, rgba(8,8,12,.5)); }
+
+/* the page, laid out like the game's menus: the tag, a heading on the health bar's steel, a panel of LCD lines */
+.page { position: relative; z-index: 1; min-height: 100svh; display: flex; flex-direction: column; overflow: hidden; }
+.mid { position: relative; flex: 1; width: min(1120px, 100% - 28px); margin-inline: auto; display: grid; gap: 34px; align-items: center; padding: 58px 0 30px; grid-template-columns: 1fr; justify-items: center; }
+.menu { width: min(500px, 100%); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.tag { width: min(380px, 76vw, 40svh); filter: drop-shadow(0 6px 22px rgba(0,0,0,.8)) drop-shadow(0 0 3px rgba(0,0,0,.7)); margin-bottom: 6px; }
+/* the heading's bar is the health bar's steel, and is painted like it: the red goes on from the left, a lighter band runs along it every few seconds */
+h1 { position: relative; width: 100%; aspect-ratio: 960 / 216; margin: 0; }
+h1 i { position: absolute; left: 4.17%; width: 91.67%; top: 28.7%; height: 43.5%; overflow: hidden; background: url(media/hud/hp_track.webp) 0 0 / 100% 100%; }
+h1 b { position: absolute; inset: 0; background: url(media/hud/hp_fill.webp) 0 0 / 100% 100%; clip-path: inset(0 100% 0 0); }
+.live h1 b { animation: paint 1.6s .3s cubic-bezier(.3, .7, .2, 1) forwards, throb 2.6s 2s ease-in-out infinite; }
+h1 u { position: absolute; top: 0; bottom: 0; left: 0; width: 9%; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.22) 50%, rgba(255,255,255,0)); transform: skewX(-31deg) translateX(-300%); }
+.live h1 u { animation: sweep 4.4s 2.4s linear infinite; }
+@keyframes paint { to { clip-path: inset(0 0 0 0); } }
+@keyframes throb { 50% { filter: brightness(1.14); } }
+@keyframes sweep { 0% { transform: skewX(-31deg) translateX(-300%); } 50%, 100% { transform: skewX(-31deg) translateX(1300%); } }
+h1 i canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+h1 i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,.2), rgba(255,255,255,0) 34%, rgba(0,0,0,0) 60%, rgba(0,0,0,.3)); }   /* the tube's glass */
+h1 img { position: absolute; max-width: none; }
+h1 .frame { left: 0; top: 0; width: 100%; height: 100%; }
+h1 .words { left: 6.4%; top: 50.4%; height: 51%; width: auto; transform: translateY(-50%); z-index: 1; }   /* (inside the trough whole, and over the frame: the steel cut the letters' tops off) */
+.panel { width: 100%; border-style: solid; border-color: transparent; font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .08em; }
+.panel { --lcd: 22px; border-width: 40px 40px 65px 40px; border-image: url(media/hud/panel.webp) 80 80 130 80 fill / 40px 40px 65px 40px; padding: 0; margin-top: -2px; }
+.row { display: block; margin: 0; border: 7px solid transparent; padding: 1px 2px; color: var(--bone); text-decoration: none; font-size: .95rem; line-height: 1.3; outline: 0; }
+.row.pick { cursor: pointer; }
+.row.on { color: var(--ink); border-image: url(media/hud/tab.webp) 28 fill / 7px; }
+canvas.lcd { display: block; }
+/* what the game is, in his words: the screen's own text, wrapped to its width */
+.story { --lcd: 17px; margin: 0 0 9px; border: 7px solid transparent; border-width: 4px 7px 0; padding: 1px 2px; color: var(--gold); font-size: .86rem; line-height: 1.4; text-transform: none; letter-spacing: .02em; }
+.story canvas.lcd + canvas.lcd { margin-top: 4px; }
+.lcd-on .row > .sr, .lcd-on .story > .sr { position: absolute; }
+html:not(.lcd-on) .row > .sr, html:not(.lcd-on) .story > .sr { position: static; width: auto; height: auto; clip-path: none; white-space: normal; }
+.chip { position: absolute; z-index: 3; top: 14px; right: 14px; width: 104px; aspect-ratio: 344 / 128; background: url(media/hud/chip.webp) 0 0 / 100% 100% no-repeat; display: grid; place-items: center; padding-bottom: 9px; font-family: Oswald, sans-serif; font-size: 12.5px; letter-spacing: .1em; color: var(--gold); }
+@media (min-width: 900px) { .mid { grid-template-columns: minmax(0, 500px) auto; justify-content: space-between; gap: 64px; } .menu { align-items: flex-start; } .chip { top: 20px; right: 24px; width: 120px; font-size: 14px; padding-bottom: 10px; } }
+@media (max-width: 420px) { .panel { --lcd: 18px; border-width: 34px 30px 56px 30px; border-image-width: 34px 30px 56px 30px; } .story { --lcd: 13px; } }
+
+/* the health and stamina bars, as the game draws them: the paint in the trough, the frame over it */
+.bars { width: min(290px, 74vw); display: grid; gap: 2px; }
+.bar { position: relative; aspect-ratio: 960 / 216; }
+.bar.st { aspect-ratio: 960 / 232; }
+.bar i { position: absolute; left: 18.54%; width: 77.3%; top: 29.6%; height: 41.7%; background: url(media/hud/hp_track.webp) 0 0 / 100% 100%; }
+.bar.st i { top: 35.3%; height: 38.8%; background-image: url(media/hud/st_track.webp); }
+.bar b { position: absolute; inset: 0; background: url(media/hud/hp_fill.webp) 0 0 / 100% 100%; }
+.bar.st b { background-image: url(media/hud/st_fill.webp); }
+.bar img { position: absolute; max-width: none; }
+.bar i img, .bar .frame { left: 0; top: 0; width: 100%; height: 100%; }
+.bar .heart { left: 4.06%; top: 24.5%; width: 13.33%; transform-origin: 50% 55%; animation: beat 1.15s linear infinite; }
+.bar .glow { left: 2.6%; top: 28.9%; width: 16.35%; opacity: 0; animation: flick 3.7s steps(1) infinite; }
+@keyframes flick { 0%, 100% { opacity: 0; } 8%, 12%, 46% { opacity: .7; } 10%, 30%, 50% { opacity: .15; } 48%, 62% { opacity: .55; } }
+@keyframes beat { 0%, 12% { transform: scale(1.13); } 6% { transform: scale(1.05); } 24% { transform: scale(1.08); } 36%, 100% { transform: scale(1); } }
 .device { --w: min(300px, 78vw); position: relative; width: var(--w); aspect-ratio: 9 / 19.3; border-radius: calc(var(--w) * .155); padding: calc(var(--w) * .03);
   background: linear-gradient(145deg, #3b3d44, #0b0c0e 30%, #1b1c20 70%, #45474e); box-shadow: 0 0 0 1.5px #000, inset 0 0 0 1.5px #5a5d66, 0 30px 70px rgba(0,0,0,.65); text-align: left; }
 .device::before, .device::after { content: ""; position: absolute; width: 3px; background: #26282d; border-radius: 2px; }
@@ -77,14 +137,16 @@ h1 { font-family: Anton, Impact, sans-serif; font-weight: 400; text-transform: u
 .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 2.5px; background: rgba(255,255,255,.25); z-index: 4; }
 .bar i { display: block; height: 100%; width: 0; background: #fff; }
 .homebar { position: absolute; left: 50%; bottom: 1.3%; transform: translateX(-50%); width: 36%; height: 4px; border-radius: 4px; background: rgba(255,255,255,.85); z-index: 6; pointer-events: none; }
-.stripe { position: relative; z-index: 2; background: var(--yellow); color: #16181D; overflow: hidden; white-space: nowrap; border-block: 3px solid #16181D; }
-.stripe div { display: inline-block; padding: 8px 0; font-family: Anton, sans-serif; text-transform: uppercase; letter-spacing: .14em; font-size: .95rem; animation: slide 30s linear infinite; }
+.stripe { position: relative; z-index: 2; background: var(--gold); color: var(--ink); overflow: hidden; white-space: nowrap; border-block: 3px solid var(--ink); }
+.stripe div { display: inline-block; padding: 7px 0; font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .2em; font-size: .9rem; animation: slide 30s linear infinite; }
 .stripe span { margin: 0 22px; }
 @keyframes slide { to { transform: translateX(-50%); } }
-footer { position: relative; z-index: 2; text-align: center; padding: 14px 16px 18px; font-size: .78rem; color: var(--dust); background: var(--ink); }
+footer { position: relative; z-index: 2; text-align: center; padding: 22px 18px 22px; font-size: .78rem; color: var(--dust); background: linear-gradient(180deg, rgba(11,11,14,.8), rgba(11,11,14,.95)); display: grid; gap: 18px; justify-items: center; align-items: end; }
+footer a.mail { color: var(--dust); text-decoration: none; font-family: Oswald, sans-serif; letter-spacing: .14em; }
+footer a.mail:hover { color: var(--gold); }
+@media (min-width: 900px) { footer { grid-template-columns: 1fr auto 1fr; } footer .bars { justify-self: start; } }
 
 /* the seal */
-footer { padding: 26px 16px 26px; }
 .sealwrap { display: inline-block; text-decoration: none; color: #ff9418; }
 svg.seal { --ink: #ff9418; width: 132px; height: auto; display: block; margin: 0 auto 6px; filter: drop-shadow(0 0 8px rgb(255 148 24 / .2)); }
 .seal-ring { transform-box: view-box; transform-origin: 512px 512px; animation: turn 26s linear infinite; }
@@ -100,24 +162,27 @@ footer .count:empty { display: none; }
   repeating-linear-gradient(0deg, transparent 0 46px, rgba(0,0,0,.55) 46px 49px),
   repeating-linear-gradient(90deg, rgba(255,255,255,.018) 0 110px, rgba(0,0,0,.12) 110px 113px), radial-gradient(ellipse at 50% 40%, #2a2d35, #101114 75%); }
 #intro canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-#intro .soon { position: absolute; left: 0; right: 0; top: 66%; text-align: center; font-family: Anton, Impact, sans-serif; text-transform: uppercase; letter-spacing: .05em; font-size: clamp(2.8rem, 11vw, 5.4rem); line-height: 1; color: var(--yellow); text-shadow: 0 4px 0 #000; opacity: 0; transform: scale(1.7) rotate(-4deg); }
-#intro .soon.on { opacity: 1; transform: none; transition: transform .22s cubic-bezier(.2, 1.6, .4, 1), opacity .12s; }
+#intro .soon { position: absolute; left: 50%; top: 66%; width: min(520px, 84vw); max-width: none; opacity: 0; transform: translateX(-50%) scale(1.7) rotate(-4deg); }
+#intro .soon.on { opacity: 1; transform: translateX(-50%); transition: transform .22s cubic-bezier(.2, 1.6, .4, 1), opacity .12s; }
 #intro .skip { position: absolute; bottom: 18px; left: 0; right: 0; text-align: center; font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .24em; font-size: .68rem; color: var(--dust); opacity: .7; }
 #intro.out { opacity: 0; pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { .stripe div, .seal-ring { animation: none; } #intro { display: none; } }
+@media (prefers-reduced-motion: reduce) { .stripe div, .seal-ring, .bar .heart, .bar .glow { animation: none; } #intro { display: none; } h1 b { clip-path: none; animation: none !important; } h1 u { display: none; } }
 </style>
 </head>
 <body>
-<div id="intro" aria-hidden="true"><canvas></canvas><div class="soon">Coming soon</div><div class="skip">Tap to skip</div></div>
+<div id="intro" aria-hidden="true"><canvas></canvas><img class="soon" src="media/hud/soon.webp" alt=""><div class="skip">Tap to skip</div></div>
+<div id="train" aria-hidden="true"><img class="city" src="media/skyline.svg" alt=""><div class="scene"><div class="world"><div class="run"></div><div class="floor"></div></div></div></div>
 <main class="page">
-  <img class="bg" src="media/hero.jpg" alt="A huge extinguisher tag reading ESHAYS high on a brick wall at sunset">
+  <div class="chip" aria-hidden="true"><span class="hudclock">5:02 PM</span></div>
   <div class="mid">
-    <div>
+    <div class="menu">
       <img class="tag" src="media/logo.png" alt="ESHAYS">
-      <h1>Coming soon</h1>
-      <p class="line">Life as an eshay in Western Sydney</p>
-      <p class="sub">Bomb the town. Rack your paint. Break into the train yard. Leg it from the cops.</p>
-      <div class="btns" id="links"><a class="btn" href="https://www.instagram.com/eshays.dev/" target="_blank" rel="noopener">&#9654; Follow on Instagram</a></div>
+      <h1><i><b></b><u></u></i><img class="words" src="media/hud/soon.webp" alt="Coming soon"><img class="frame" src="media/hud/head.webp" alt=""></h1>
+      <div class="panel" id="links" data-cols="26">
+        <p class="story" data-wrap data-lcd="The story of a young adlay and his mate Shayno as they traverse the landscape of a fictional Western Sydney town trying to make a name for themselves in the graffiti underworld whilst they are being targeted in the Prime Minister&#39;s latest citywide surveillance scheme."><span class="sr">The story of a young adlay and his mate Shayno as they traverse the landscape of a fictional Western Sydney town trying to make a name for themselves in the graffiti underworld whilst they are being targeted in the Prime Minister&#39;s latest citywide surveillance scheme.</span></p>
+        <a class="row pick on" href="https://www.instagram.com/eshays.dev/" target="_blank" rel="noopener" data-lcd="> Follow on Instagram"><span class="sr">Follow on Instagram</span></a>
+        <a class="row pick" href="mailto:eshaysdev@pm.me" data-lcd="Mail eshaysdev@pm.me"><span class="sr">Contact: eshaysdev@pm.me</span></a>
+      </div>
     </div>
     <div class="device" id="reels" aria-label="The game's Instagram reels">
       <div class="screen">
@@ -168,6 +233,11 @@ footer .count:empty { display: none; }
     <span>Coming soon</span>&#9679;<span>Eshays</span>&#9679;<span>Coming soon</span>&#9679;<span>Eshays</span>&#9679;<span>Coming soon</span>&#9679;<span>Eshays</span>&#9679;<span>Coming soon</span>&#9679;<span>Eshays</span>&#9679;
   </div></div>
   <footer>
+  <div class="bars" aria-hidden="true">
+    <div class="bar hp"><i><b></b><img src="media/hud/hp_tag.webp" alt=""></i><img class="frame" src="media/hud/hp_frame.webp" alt=""><img class="heart" src="media/hud/hp_heart.webp" alt=""></div>
+    <div class="bar st"><i><b></b></i><img class="frame" src="media/hud/st_frame.webp" alt=""><img class="glow" src="media/hud/st_glow.webp" alt=""></div>
+  </div>
+  <div>
   <a class="sealwrap" href="https://spitmux.me/" target="_blank" rel="noopener" aria-label="Made by spitmux">
 <svg class="seal" viewBox="0 0 1200 1024" role="img" aria-label="Ratboy seal: a crying face ringed by rotating Japanese text">
     <defs>
@@ -220,15 +290,18 @@ footer .count:empty { display: none; }
   </svg>
   <span>Made by spitmux</span></a>
   <p>Eshays is in development. A work of fiction.</p>
+  <p><a class="mail" href="mailto:eshaysdev@pm.me">eshaysdev@pm.me</a></p>
   <p class="count" aria-label="Visitors"></p>
+  </div>
 </footer>
 </main>
 <script>
 // The intro: the tag gets sprayed on a dark wall, runs a few drips, COMING SOON stamps in, and the wall fades to the page.
 (() => {
-  const el = document.getElementById('intro'); if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) { el && el.remove(); return; }
+  const live = () => document.documentElement.classList.add('live');   // the page's own paint starts when the wall is out of the way
+  const el = document.getElementById('intro'); if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) { el && el.remove(); live(); return; }
   const cv = el.querySelector('canvas'), cx = cv.getContext('2d'), soon = el.querySelector('.soon');
-  const done = () => { if (el.classList.contains('out')) return; el.classList.add('out'); setTimeout(() => el.remove(), 700); };
+  const done = () => { if (el.classList.contains('out')) return; el.classList.add('out'); live(); setTimeout(() => el.remove(), 700); };
   el.addEventListener('click', done);
   const logo = new Image(); logo.src = 'media/logo.png';
   const fail = setTimeout(done, 6000);
@@ -284,6 +357,144 @@ footer .count:empty { display: none; }
     requestAnimationFrame(frame);
   } catch (e) { done(); } };
   logo.onerror = done;
+})();
+
+// The train. It stands in perspective (far to the left, close to the right) and its tiles are slid along it at a steady roll,
+// N of them end to end (120 cars, one row of paint along each), the loop starting at a different car each visit. Nothing else moves: he is standing by the line.
+(() => {
+  const yard = document.getElementById('train'); if (!yard) return;
+  const scene = yard.querySelector('.scene'), world = yard.querySelector('.world'), run = yard.querySelector('.run'), floor = yard.querySelector('.floor');
+  const N = 195, SHAPE = 2048 / 768, ROLL = .55, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const start = +new URLSearchParams(location.search).get('car') || Math.floor(Math.random() * N), tiles = new Map();   // (?car=12 starts at that tile, for stills)
+  let W = 0, VH = 0, H = 0, TW = 0, far = 0, near = 0, x = 0, last = 0;
+  const size = () => {
+    const w = yard.clientWidth, vh = yard.clientHeight; if ((w === W && vh === VH) || vh < 50) return;
+    const h = Math.round(vh * .5), tw = Math.round(h * SHAPE); if (TW) x *= tw / TW;
+    W = w; VH = vh; H = h; TW = tw;
+    // how far along the train the screen's two edges fall
+    // (on a tall narrow screen it is turned less, or only its near end would show)
+    const deg = w < vh ? 17 : 27, TILT = deg * Math.PI / 180; world.style.transform = 'rotateY(' + -deg + 'deg)';
+    const P = Math.max(520, w * .97), w2 = w / 2 * 1.06, c = Math.cos(TILT), s = Math.sin(TILT);
+    far = w2 * P / (P * c - w2 * s); near = w2 * P / (P * c + w2 * s);
+    yard.style.setProperty('--h', h + 'px'); scene.style.perspective = P + 'px';
+    floor.style.left = -far + 'px'; floor.style.width = far + near + 'px';
+    tiles.forEach(im => im.remove()); tiles.clear();
+  };
+  const lay = () => {
+    const k0 = Math.floor((x - near) / TW), k1 = Math.floor((x + far) / TW) + 1;   // one more at the far end, loading before it shows
+    for (const [k, im] of tiles) if (k < k0 || k > k1) { im.remove(); tiles.delete(k); }
+    for (let k = k0; k <= k1; k++) {
+      let im = tiles.get(k);
+      if (!im) { im = new Image(); im.alt = ''; im.style.width = TW + 'px'; im.style.height = H + 'px'; im.src = 'media/train/t_' + String(((start - k) % N + N) % N).padStart(2, '0') + '.webp'; run.appendChild(im); tiles.set(k, im); }
+      im.style.transform = 'translate3d(' + (Math.round(x) - (k + 1) * TW) + 'px,0,0)';
+    }
+  };
+  const frame = now => {
+    const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
+    x += ROLL * H * dt;                                   // about ten kilometres an hour
+    lay(); requestAnimationFrame(frame);
+  };
+  size(); lay();
+  addEventListener('resize', () => { size(); lay(); });
+  if (!still) requestAnimationFrame(frame);
+  const clock = document.querySelector('.hudclock'), tick = () => { const d = new Date(), h = d.getHours(); clock.textContent = (h % 12 || 12) + ':' + String(d.getMinutes()).padStart(2, '0') + (h < 12 ? ' AM' : ' PM'); };
+  if (clock) { tick(); setInterval(tick, 20000); }
+})();
+
+// The heading's red is a liquid in the trough (he asked: "make the red liquid inside a cool animation"): it pours in when the intro
+// clears, slops end to end as it settles, then keeps a slow swell with a bigger one through every so often, and bubbles rise in it.
+// Without this script the plain red (h1 b) paints on instead.
+(() => {
+  const tube = document.querySelector('h1 i'); if (!tube) return;
+  const c = document.createElement('canvas'), x = c.getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  tube.querySelector('b').style.display = 'none'; tube.insertBefore(c, tube.firstChild);
+  const grain = new Image(); grain.src = 'media/hud/hp_fill.webp';
+  const bubbles = []; let W = 0, H = 0, t0 = 0, last = 0, due = 0;
+  const size = () => { const r = tube.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); W = c.width = Math.max(2, Math.round(r.width * d)); H = c.height = Math.max(2, Math.round(r.height * d)); };
+  const draw = now => {
+    if (!document.documentElement.classList.contains('live')) { requestAnimationFrame(draw); return; }
+    if (!W) size(); if (!t0) t0 = now;
+    const t = still ? 99 : (now - t0) / 1000, dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
+    const rise = 1 - Math.pow(1 - Math.min(1, t / 1.7), 3);                         // the pour
+    const level = H * (1 - rise * .8);                                             // it settles a little under the top
+    const swell = Math.pow(Math.max(0, Math.sin(t * .55 - 1)), 14);                 // a bigger one through, every eleven seconds or so
+    const amp = H * (.085 + .3 * Math.exp(-t / 1.4) + .15 * swell);
+    const slop = H * .2 * Math.exp(-t / 2.2) * Math.cos(t * 3.4);
+    const surf = (px, ph) => level + slop * (px / W * 2 - 1) + amp * (Math.sin(px / H * 1.9 + t * 2.3 + ph) * .6 + Math.sin(px / H * 3.7 - t * 3.1 + ph * 2) * .4);
+    x.clearRect(0, 0, W, H);
+    for (const [ph, lift, a, b] of [[1.7, -H * .1, '#8e1027', '#5d0a1a'], [0, 0, '#f2334f', '#a3132c']]) {
+      x.beginPath(); x.moveTo(0, H);
+      for (let px = 0; px <= W + 3; px += 3) x.lineTo(px, surf(px, ph) + lift);
+      x.lineTo(W, H); x.closePath();
+      const g = x.createLinearGradient(0, Math.max(0, level), 0, H); g.addColorStop(0, a); g.addColorStop(1, b); x.fillStyle = g; x.fill();
+    }
+    if (grain.complete && grain.naturalWidth) { x.globalCompositeOperation = 'source-atop'; x.globalAlpha = .32; x.drawImage(grain, 0, 0, W, H); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; }
+    x.beginPath(); for (let px = 0; px <= W + 3; px += 3) x.lineTo(px, surf(px, 0) + H * .02);
+    x.strokeStyle = 'rgba(255,196,206,.6)'; x.lineWidth = Math.max(1, H * .035); x.stroke();
+    if (!still) {
+      due -= dt; if (due <= 0 && t > .5) { due = .1 + Math.random() * .25; bubbles.push({ x: Math.random() * W, y: H + 4, r: H * (.025 + Math.random() * .05), v: H * (.5 + Math.random() * .7), p: Math.random() * 6.3 }); }
+      for (let i = bubbles.length - 1; i >= 0; i--) {
+        const b = bubbles[i]; b.y -= b.v * dt; const bx = b.x + Math.sin(t * 5 + b.p) * b.r * .8;
+        if (b.y - b.r < surf(bx, 0)) { bubbles.splice(i, 1); continue; }
+        x.beginPath(); x.arc(bx, b.y, b.r, 0, 6.3); x.fillStyle = 'rgba(255,150,165,.2)'; x.fill(); x.strokeStyle = 'rgba(255,205,212,.55)'; x.lineWidth = Math.max(1, H * .014); x.stroke();
+      }
+      requestAnimationFrame(draw);
+    }
+  };
+  addEventListener('resize', () => { size(); if (still) requestAnimationFrame(draw); });
+  requestAnimationFrame(draw);
+})();
+
+// The LCD lines, in the game's own dot font (Assets/Scripts/LcdText.cs): five dots by seven a character, the unlit dots showing
+// faintly. A line too long for its display runs off to the left and round again; so does the chosen line while the mouse is on it.
+(() => {
+  const KEYS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,:/?!'-+<>|()%&#$_=*@", ROWS = "0E11111F1111111E11111E11111E0E11101010110E1C12111111121C1F10101E10101F1F10101E1010100E11101711110F1111111F1111110E04040404040E0702020202120C111214181412111010101010101F111B1515111111111119151311110E11111111110E1E11111E1010100E11111115120D1E11111E1412110F10100E01011E1F0404040404041111111111110E11111111110A041111111515150A11110A040A11111111110A0404041F01020408101F0E11131519110E040C040404040E0E11010204081F1F02040201110E02060A121F02021F101E0101110E0608101E11110E1F0102040808080E11110E11110E0E11110F01020C00000000000C0C000000000C0408000C0C000C0C00000102040810000E110102040004040404040400040C0408000000000000001F0000000004041F0404000204081008040208040201020408040404040404040204080808040208040202020408181902040813030C12140815120D0A0A1F0A1F0A0A040F140E051E040000000000001F00001F001F00000004150E1504000E11010D15150E";
+  const glyph = {}; for (let i = 0; i < KEYS.length; i++) glyph[KEYS[i]] = [0, 1, 2, 3, 4, 5, 6].map(r => parseInt(ROWS.substr(i * 14 + r * 2, 2), 16));
+  const STEP = 130, HOLD = 450, all = [];
+  const make = el => {
+    const o = { el, words: el.dataset.lcd.toUpperCase(), lines: [], off: 0, wait: 0, run: false, hot: false, long: false };
+    o.lay = () => {
+      el.querySelectorAll('canvas.lcd').forEach(c => c.remove());
+      // (drawn at twice the screen's dots on a plain screen, so a dot keeps its weight when the browser brings it down)
+      const cs = getComputedStyle(el), dpr = Math.max(2, Math.min(3, (devicePixelRatio || 1) * (devicePixelRatio < 2 ? 2 : 1)));
+      const high = parseFloat(cs.getPropertyValue('--lcd')) || 22, wide = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const need = +((el.closest('[data-cols]') || el).dataset.cols || 0);   // a panel's lines all take the size its longest needs
+      o.dot = Math.round(high / 9 * dpr); if (need) o.dot = Math.min(o.dot, Math.floor(wide * dpr / (6 * need)));
+      o.dot = Math.max(2, o.dot); o.cols = Math.max(4, Math.floor(wide * dpr / (o.dot * 6)));
+      const one = o.words.replace(/\|/g, ' ');
+      let texts = one.length <= o.cols || !o.words.includes('|') ? [one] : o.words.split('|');
+      if ('wrap' in el.dataset) { texts = ['']; for (const w of one.split(' ')) { const t = texts[texts.length - 1]; if (t && t.length + 1 + w.length > o.cols) texts.push(w); else texts[texts.length - 1] = t ? t + ' ' + w : w; } }
+      o.lines = texts.map(t => { const c = document.createElement('canvas'); c.className = 'lcd'; c.width = o.cols * 6 * o.dot; c.height = 9 * o.dot; c.style.width = c.width / dpr + 'px'; c.style.height = c.height / dpr + 'px'; el.appendChild(c); return { c, t, x: c.getContext('2d') }; });
+      o.long = o.lines.some(l => l.t.length > o.cols); o.paint();
+    };
+    o.paint = () => {
+      const col = getComputedStyle(el).color, d = o.dot, s = d - Math.max(1, Math.round(d * .24));
+      for (const l of o.lines) {
+        const loop = Math.max(l.t.length + 4, o.cols); l.x.clearRect(0, 0, l.c.width, l.c.height); l.x.fillStyle = col;
+        for (let c = 0; c < o.cols; c++) {
+          const g = glyph[l.t[o.run ? (c + o.off) % loop : c]];
+          for (let r = 0; r < 7; r++) for (let k = 0; k < 5; k++) { l.x.globalAlpha = g && (g[r] & (16 >> k)) ? 1 : .085; l.x.fillRect((c * 6 + k) * d, (r + 1) * d, s, s); }
+        }
+      }
+    };
+    all.push(o); return o;
+  };
+  document.querySelectorAll('[data-lcd]').forEach(make);
+  document.documentElement.classList.add('lcd-on');
+  const relay = () => all.forEach(o => o.lay()); relay();
+  let again; addEventListener('resize', () => { clearTimeout(again); again = setTimeout(relay, 150); });
+  // the mouse over a line chooses it, as in the game's menus
+  const picks = all.filter(o => o.el.classList.contains('pick'));
+  const choose = o => { picks.forEach(p => p.el.classList.toggle('on', p === o)); picks.forEach(p => p.paint()); };
+  picks.forEach(o => {
+    const on = () => { o.hot = true; choose(o); }, offNow = () => { o.hot = false; };
+    o.el.addEventListener('mouseenter', on); o.el.addEventListener('focus', on); o.el.addEventListener('mouseleave', offNow); o.el.addEventListener('blur', offNow);
+  });
+  const panel = document.querySelector('.panel'); if (panel && picks.length) panel.addEventListener('mouseleave', () => choose(picks[0]));
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => { const now = Date.now(); all.forEach(o => {
+    const run = o.long || o.hot;
+    if (run !== o.run) { o.run = run; o.off = 0; o.wait = now + HOLD; o.paint(); } else if (run && now >= o.wait) { o.off++; o.paint(); }
+  }); }, STEP);
 })();
 
 // The phone: the reel on screen plays (muted until the speaker is tapped), a tap pauses it, a swipe goes to the next one.
