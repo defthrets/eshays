@@ -45,6 +45,7 @@ img, video { max-width: 100%; display: block; }
 #train .world { position: absolute; left: 50%; top: 36%; width: 0; height: 44%; transform-style: preserve-3d; transform: rotateY(-27deg); }
 #train .run { position: absolute; left: 0; top: 0; width: 0; height: 100%; transform-style: preserve-3d; }
 #train .run img { position: absolute; left: 0; top: 0; max-width: none; will-change: transform; }
+#train .run canvas { position: absolute; left: 0; top: 0; max-width: none; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }   /* (paint he has sprayed on a tile, cut to the tile's own shape) */
 #train .run .face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 /* The line the train stands on: the game's own track, built to its measurements and rendered (tools/track_bed.py, make_track.py).
    A metre is --h / 4.72. The bed lies 15 cm under the rail head, from well behind the train to the viewer; the four rails
@@ -72,6 +73,19 @@ img, video { max-width: 100%; display: block; }
   linear-gradient(90deg, rgba(10,8,14,.36), rgba(10,8,14,.08) 42%, rgba(10,8,14,0) 70%),
   linear-gradient(180deg, rgba(24,12,34,.34), rgba(20,12,10,.12) 34%, rgba(8,8,12,.5)); }
 
+/* The paint extinguisher: the game's own, stood on the ground by the line. Picked up, it sprays the train wherever it is
+   dragged (the paint goes onto the tiles and rolls away with them); let go, it drops, bounces and tumbles back to its spot. */
+#ext { position: fixed; z-index: 5; left: 0; top: 0; --ew: 68px; width: var(--ew); height: calc(var(--ew) * 528 / 235); --paint: #FF3FA4; cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none;
+  transform-origin: 62.6% 62.7%; will-change: transform; opacity: 0; pointer-events: none; transition: opacity .35s; }
+#ext.on { opacity: 1; pointer-events: auto; } #ext.held { cursor: grabbing; }
+#ext img, #ext i { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+#ext img { max-width: none; filter: drop-shadow(0 5px 7px rgba(0,0,0,.65)); -webkit-user-drag: none; }
+#ext i { background: var(--paint); -webkit-mask: url(media/ext/drip.webp) 0 0 / 100% 100% no-repeat; mask: url(media/ext/drip.webp) 0 0 / 100% 100% no-repeat; }
+#ext span { position: absolute; left: 62%; bottom: 103%; transform: translateX(-50%); white-space: nowrap; font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .2em; font-size: .62rem; color: var(--gold); text-shadow: 0 1px 5px #000, 0 0 2px #000; animation: nudge 1.6s ease-in-out infinite; pointer-events: none; }
+#ext.used span { display: none; }
+@keyframes nudge { 50% { transform: translate(-50%, -5px); } }
+#mist { position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
+@media (max-width: 899px) { #ext { --ew: 58px; } }
 /* the page, laid out like the game's menus: the tag, a heading on the health bar's steel, a panel of LCD lines */
 .page { position: relative; z-index: 1; min-height: 100svh; display: flex; flex-direction: column; overflow: hidden; }
 .mid { position: relative; flex: 1; width: min(1120px, 100% - 28px); margin-inline: auto; display: grid; gap: 34px; align-items: center; padding: 58px 0 30px; grid-template-columns: 1fr; justify-items: center; }
@@ -103,6 +117,19 @@ canvas.lcd { display: block; }
 .story canvas.lcd + canvas.lcd { margin-top: 4px; }
 .lcd-on .row > .sr, .lcd-on .story > .sr { position: absolute; }
 html:not(.lcd-on) .row > .sr, html:not(.lcd-on) .story > .sr { position: static; width: auto; height: auto; clip-path: none; white-space: normal; }
+/* what he carries: the game's own models, turned on the spot (tools/gear_spin.py renders them, make_gear.py joins the frames) */
+.bag { grid-column: 1 / -1; width: 100%; }
+.bag h2 { margin: 0 0 6px; font: inherit; font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .3em; font-size: .78rem; color: var(--gold); text-align: center; text-shadow: 0 2px 8px rgba(0,0,0,.9), 0 0 2px #000; }
+.bag ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px 12px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.bag li { display: flex; align-items: center; gap: 8px; border-style: solid; border-color: transparent; border-width: 20px 20px 32px 20px; border-image: url(media/hud/panel.webp) 80 80 130 80 fill / 20px 20px 32px 20px; padding: 2px 4px 0 0; }
+.bag .pod { flex: none; --gw: 74px; width: var(--gw); background: radial-gradient(ellipse at 50% 56%, rgba(255,154,56,.2), rgba(255,154,56,0) 68%); }
+.bag .spin { display: block; width: var(--gw); aspect-ratio: 200 / 264; background: var(--pic) 0 0 / calc(var(--gw) * 24) 100% no-repeat; animation: gearspin 3.4s steps(24) infinite; }
+.bag li:nth-child(2) .spin { animation-delay: -.9s; } .bag li:nth-child(3) .spin { animation-delay: -1.8s; } .bag li:nth-child(4) .spin { animation-delay: -2.6s; }
+@keyframes gearspin { to { background-position: calc(var(--gw) * -24) 0; } }
+.bag b { display: block; font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .16em; font-size: .86rem; color: var(--gold); }
+.bag p { margin: 3px 0 0; font-family: Oswald, sans-serif; font-size: .72rem; line-height: 1.38; letter-spacing: .03em; color: var(--bone); opacity: .86; }
+@media (max-width: 899px) { .bag { width: min(500px, 100%); } .bag ul { grid-template-columns: 1fr; } .bag .pod { --gw: 66px; } }
+@media (min-width: 900px) and (max-width: 1099px) { .bag ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* on a phone, a clear screen's height after the reels, so the train can be watched with nothing over it */
 .view { height: 0; }
 @media (max-width: 899px) { .view { height: 100svh; } }
@@ -189,12 +216,14 @@ footer .count:empty { display: none; }
 #intro .soon.on { opacity: 1; transform: translateX(-50%); transition: transform .22s cubic-bezier(.2, 1.6, .4, 1), opacity .12s; }
 #intro .skip { position: absolute; bottom: 18px; left: 0; right: 0; text-align: center; font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .24em; font-size: .68rem; color: var(--dust); opacity: .7; }
 #intro.out { opacity: 0; pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { .stripe div, .seal-ring, .bar .heart, .bar .glow { animation: none; } #intro { display: none; } h1 b { clip-path: none; animation: none !important; } h1 u { display: none; } }
+@media (prefers-reduced-motion: reduce) { #ext span, .bag .spin, .stripe div, .seal-ring, .bar .heart, .bar .glow { animation: none; } #intro { display: none; } h1 b { clip-path: none; animation: none !important; } h1 u { display: none; } }
 </style>
 </head>
 <body>
 <div id="intro" aria-hidden="true"><canvas></canvas><img class="soon" src="media/hud/soon.webp" alt=""><div class="skip">Tap to skip</div></div>
 <div id="train" aria-hidden="true"><div class="land"></div><img class="city" src="media/skyline.webp" alt=""><div class="scene"><div class="world"><div class="run"></div><div class="bed lay"></div><div class="rail lay r1"></div><div class="rail lay r2"></div><div class="rail lay r3"></div><div class="rail lay r4"></div><div class="wires lay"></div><div class="masts"></div></div></div></div>
+<canvas id="mist" aria-hidden="true"></canvas>
+<div id="ext" aria-hidden="true"><img src="media/ext/ext.webp" alt="" draggable="false"><i></i><span>Grab it</span></div>
 <main class="page">
   <div class="mid">
     <div class="menu">
@@ -249,6 +278,15 @@ footer .count:empty { display: none; }
         <div class="homebar"></div>
       </div>
     </div>
+    <section class="bag" aria-label="What is in the bum bag">
+      <h2>In the bum bag</h2>
+      <ul>
+        <li><span class="pod"><i class="spin" style="--pic:url(media/gear/stubby.webp)"></i></span><div><b>Stubby</b><p>Victoria Premium. Swig for courage, then lob the empty at whoever is chasing you. The bag never runs out. Do not ask how.</p></div></li>
+        <li><span class="pod"><i class="spin" style="--pic:url(media/gear/smokes.webp)"></i></span><div><b>Smokes</b><p>Tripple Happiness, king size. A full lighting-up ritual for zero stat boost. Mum thinks you quit.</p></div></li>
+        <li><span class="pod"><i class="spin" style="--pic:url(media/gear/can.webp)"></i></span><div><b>Can</b><p>Irontak, 400 ml. Says keep out of reach. You reached. Now the 6:42 to the city is yours.</p></div></li>
+        <li><span class="pod"><i class="spin" style="--pic:url(media/gear/marker.webp)"></i></span><div><b>Marker</b><p>Fat tip, never dries. For bus seats, bin lids and anywhere a can is too loud. Leaks in the bag, every time.</p></div></li>
+      </ul>
+    </section>
   </div>
   <div class="view" aria-hidden="true"></div>
   <div class="stripe" aria-hidden="true"><div>
@@ -392,7 +430,49 @@ footer .count:empty { display: none; }
   // Each car is a closed box: behind the side stand its two ends (the cab's face in two leaves, the walls between cars)
   // and its roof. train.json says which picture hangs where along the train.
   const faces = new Map(), byTile = new Map(); let parts = null;
-  let W = 0, VH = 0, H = 0, TW = 0, far = 0, near = 0, x = 0, last = 0;
+  let W = 0, VH = 0, H = 0, TW = 0, far = 0, near = 0, x = 0, last = 0, PP = 1200, COS = 1, SIN = 0;
+  // Paint from the extinguisher: a canvas per painted tile (by the tile's number, so it rides away with it and is still
+  // there if the tile comes back), cut to the tile's shape by a mask, hung over the tile while the tile is on screen.
+  const CW = 1024, CH = 384, RR = .2 * CH / 4.72, coats = new Map(), hung = new Map(), drips = [], brushes = new Map();
+  const coat = i => {
+    let c = coats.get(i); if (c) return c;
+    c = document.createElement('canvas'); c.width = CW; c.height = CH; c.pen = c.getContext('2d');
+    const u = 'url(media/train/t_' + String(i).padStart(2, '0') + '.webp)'; c.style.webkitMaskImage = u; c.style.maskImage = u;
+    coats.set(i, c);
+    if (coats.size > 12) for (const [j, o] of coats) if (!o.isConnected && j !== i) { coats.delete(j); break; }
+    return c;
+  };
+  const brush = col => {
+    let b = brushes.get(col); if (b) return b;
+    const r = Math.ceil(RR); b = document.createElement('canvas'); b.width = b.height = r * 2; const g = b.getContext('2d'), f = g.createRadialGradient(r, r, 0, r, r, r);
+    f.addColorStop(0, 'rgba(' + col + ',.62)'); f.addColorStop(.55, 'rgba(' + col + ',.4)'); f.addColorStop(1, 'rgba(' + col + ',0)');
+    g.fillStyle = f; g.fillRect(0, 0, r * 2, r * 2); brushes.set(col, b); return b;
+  };
+  const stamp = (i, cu, cv, col) => {
+    const c = coat(i), g = c.pen, b = brush(col); g.drawImage(b, cu - b.width / 2, cv - b.height / 2);
+    g.fillStyle = 'rgba(' + col + ',.55)';
+    for (let f = 0; f < 4; f++) { const a = Math.random() * 6.283, d = RR * (.7 + 2 * Math.random() * Math.random()), r = .5 + Math.random() * 1.5; g.beginPath(); g.arc(cu + Math.cos(a) * d, cv + Math.sin(a) * d * .8, r, 0, 6.283); g.fill(); }
+    if (Math.random() < .045) drips.push({ c, x: cu + (Math.random() - .5) * RR, y: cv + RR * .35, w: 1.4 + Math.random() * 2.4, left: 14 + Math.random() * 90, v: 46 + Math.random() * 50, col });
+  };
+  const run_drips = dt => {
+    for (let n = drips.length - 1; n >= 0; n--) {
+      const d = drips[n], step = Math.min(d.left, d.v * dt), g = d.c.pen;
+      g.strokeStyle = 'rgba(' + d.col + ',.9)'; g.lineWidth = d.w; g.lineCap = 'round'; g.beginPath(); g.moveTo(d.x, d.y); g.lineTo(d.x, d.y + step); g.stroke();
+      d.y += step; d.left -= step; d.v *= 1 - .5 * dt;
+      if (d.left <= .05 || d.y > CH) drips.splice(n, 1);
+    }
+  };
+  // a screen point, to the spot on the train's side behind it (the scene's own perspective, undone); false off the train
+  window.trainPaint = (cx, cy, col) => {
+    if (!TW) return false;
+    const box = yard.getBoundingClientRect(), dx = cx - box.left - W / 2, dy = cy - box.top - VH / 2, den = COS * PP + dx * SIN; if (den < 1) return false;
+    const X = dx * PP / den, sc = PP / (PP - X * SIN), Y = dy / sc + VH / 2 - .36 * VH; if (Y < -.04 * H || Y > 1.04 * H) return false;
+    const g = Math.round(x) - X, k = Math.floor(g / TW), u = (k + 1) * TW - g, cu = u / TW * CW, cv = Y / H * CH, R = RR * 2.8, tile = k => ((start - k) % N + N) % N;
+    stamp(tile(k), cu, cv, col);
+    if (cu < R) stamp(tile(k + 1), cu + CW, cv, col); else if (cu > CW - R) stamp(tile(k - 1), cu - CW, cv, col);
+    if (still) { run_drips(3); lay(); }
+    return true;
+  };
   const size = () => {
     const w = yard.clientWidth, vh = yard.clientHeight; if ((w === W && vh === VH) || vh < 50) return;
     const h = Math.round(vh * .44), tw = Math.round(h * SHAPE); if (TW) x *= tw / TW;
@@ -402,7 +482,7 @@ footer .count:empty { display: none; }
     const deg = w < vh ? 17 : 27, TILT = deg * Math.PI / 180; world.style.transform = 'rotateY(' + -deg + 'deg)';
     const P = Math.max(520, w * .97), w2 = w / 2 * 1.06, c = Math.cos(TILT), s = Math.sin(TILT);
     far = w2 * P / (P * c - w2 * s); near = w2 * P / (P * c + w2 * s);
-    yard.style.setProperty('--h', h + 'px'); scene.style.perspective = P + 'px';
+    yard.style.setProperty('--h', h + 'px'); scene.style.perspective = P + 'px'; PP = P; COS = c; SIN = s;
     // the track and the wires reach well past the screen's edges: what lies behind the train or hangs high shows further along
     const L = far * 2.4, R = near * 1.8, m = h / 4.72, span = 18 * m, first = w < 900 ? -.655 * w : .111 * w;
     lays.forEach(e => { e.style.left = -L + 'px'; e.style.width = L + R + 'px'; });
@@ -410,7 +490,7 @@ footer .count:empty { display: none; }
     wires.style.backgroundPosition = ((first + L) % span) + 'px 0'; masts.textContent = '';
     for (let at = first - Math.floor((first + L) / span) * span; at < R; at += span)
       masts.insertAdjacentHTML('beforeend', '<div class="mast" style="left:' + at.toFixed(1) + 'px"><i class="post"></i><i class="side"></i><i class="arm"></i><i class="ins"></i></div>');
-    tiles.forEach(im => im.remove()); tiles.clear(); faces.forEach(im => im.remove()); faces.clear();
+    tiles.forEach(im => im.remove()); tiles.clear(); faces.forEach(im => im.remove()); faces.clear(); hung.forEach(c => c.remove()); hung.clear();
   };
   const lay = () => {
     const k0 = Math.floor((x - near) / TW), k1 = Math.floor((x + far) / TW) + 1;   // one more at the far end, loading before it shows
@@ -422,7 +502,10 @@ footer .count:empty { display: none; }
       let im = tiles.get(k);
       if (!im) { im = new Image(); im.alt = ''; im.style.width = TW + 'px'; im.style.height = H + 'px'; im.src = 'media/train/t_' + String(i).padStart(2, '0') + '.webp'; run.appendChild(im); tiles.set(k, im); }
       im.style.transform = 'translate3d(' + left + 'px,0,0)';
+      const c = coats.size ? coats.get(i) : null;
+      if (c) { if (hung.get(k) !== c) { c.style.width = TW + 'px'; c.style.height = H + 'px'; run.appendChild(c); hung.set(k, c); } c.style.transform = 'translate3d(' + left + 'px,0,.5px)'; }
     }
+    for (const [k, c] of hung) if (k < k0 || k > k1) { c.remove(); hung.delete(k); }
     if (!parts) return;
     // An end is a plane hinged on the side's own end and running back across the train, leaning as the nose leans; a roof
     // lies back from the side's top. They start up to two tiles left of what they cover, so those tiles are asked too.
@@ -446,6 +529,7 @@ footer .count:empty { display: none; }
   const frame = now => {
     const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
     x += ROLL * H * dt;                                   // about ten kilometres an hour
+    if (drips.length) run_drips(dt);
     lay(); requestAnimationFrame(frame);
   };
   size(); lay();
@@ -585,6 +669,112 @@ fetch('media/train/train.json').then(r => r.json()).then(d => {
     if (live && !seen) try { localStorage.setItem('eshays_seen', '1'); } catch (e) {}
     out.textContent = String(d.value).padStart(6, '0') + ' visitors';
   }).catch(() => {});
+})();
+// The paint extinguisher. At rest it stands on the ground by the line (above the bag's cards on a wide screen, on the
+// stripe's edge in a phone's clear view), and only where nothing of the page is over that spot. Picked up, it is held
+// by the nozzle at the hose's end: the canister hangs from the hand and swings with every move of it (a pendulum, its
+// weight at the canister's middle), and the paint lands where the nozzle is, on the train if the train is there.
+// Let go, it falls, bounces, and tumbles end over end back to where it stood.
+(() => {
+  const ext = document.getElementById('ext'), mist = document.getElementById('mist'); if (!ext || !mist || !window.PointerEvent) return;
+  const pen = mist.getContext('2d'), root = document.documentElement;
+  const PAINTS = ['255,63,164', '240,240,232', '156,224,60', '70,190,255', '255,194,26', '205,210,218'];
+  const G = 2600, floorOf = () => document.querySelector(innerWidth < 900 ? '.stripe' : '.bag') || document.querySelector('.stripe');
+  let ew = 58, eh = 130, Lh = 47, Wh = 14, hx = 0, base = 0, px = 0, py = 0, a = 0, vx = 0, vy = 0, w = 0, tx = 0, ty = 0, Px = 0, Py = 0, qx = 0, qy = 0, touch = false;
+  const NX = 18, NY = -256, REST = Math.atan2(-NY, -NX);                                // the nozzle from the canister's middle, in the picture's pixels; how the middle hangs from it
+  let mode = 'home', going = false, last = 0, paint = 0, col = PAINTS[0], hit = null, t = 0, r0 = 0, a0 = 0, aT = 0, D = 0, T = 1, dpr = 1;
+  const puffs = [];
+  const reach = () => Math.abs(Math.cos(a)) * Lh + Math.abs(Math.sin(a)) * Wh;        // how far under its middle its lowest corner is
+  const draw = () => { ext.style.transform = 'translate3d(' + (px - ew * .626).toFixed(1) + 'px,' + (py - eh * .627).toFixed(1) + 'px,0) rotate(' + a.toFixed(4) + 'rad)'; };
+  const place = () => {                                                                // where it stands, for this screen and this scroll
+    const W = innerWidth, VH = innerHeight, wide = W >= 900; ew = wide ? 68 : 58; eh = ew * 528 / 235; Lh = eh * .362; Wh = ew * .25;
+    const menu = document.querySelector('.menu'), dev = document.getElementById('reels'), fl = floorOf();
+    if (wide && menu && dev) { const l = menu.getBoundingClientRect().right, r = dev.getBoundingClientRect().left; hx = r - l > ew + 40 ? (l + r) / 2 : Math.max(ew, menu.getBoundingClientRect().left / 2); }
+    else hx = W * .2;
+    base = Math.min(VH * (wide ? .9 : .94), fl ? fl.getBoundingClientRect().top - (wide ? 14 : 6) : VH);
+    if (mode === 'home') { px = hx; py = base - Lh; a = 0; draw(); }
+  };
+  const clear = () => {                                                                // is its spot free of the page's own things?
+    if (!root.classList.contains('live')) return false;
+    const ok = e => !e || e === root || e === document.body || e.classList.contains('page') || e.classList.contains('mid') || e.classList.contains('view');
+    for (const [x, y] of [[hx, base - 3], [hx, base - Lh], [hx, base - 2 * Lh], [hx - ew * .45, base - Lh], [hx + ew * .45, base - Lh]]) {
+      if (y < 0 || y > innerHeight) return false;
+      const e = document.elementsFromPoint(x, y).find(e => e !== ext && !ext.contains(e)); if (!ok(e)) return false;
+    }
+    return true;
+  };
+  const look = () => { if (mode !== 'home') return; place(); ext.classList.toggle('on', clear()); };
+  const fit = () => { dpr = Math.min(1.5, devicePixelRatio || 1); mist.width = Math.round(innerWidth * dpr); mist.height = Math.round(innerHeight * dpr); look(); };
+  const spray = dt => {                                                                // out of the nozzle in his hand, onto the train just past it
+    const nx = Px, ny = Py, hx2 = Px, hy2 = Py - eh * (touch ? .36 : .1), from = hit || [hx2, hy2], d = Math.hypot(hx2 - from[0], hy2 - from[1]), steps = Math.max(1, Math.min(28, Math.ceil(d / 5)));
+    for (let k = 1; k <= steps; k++) window.trainPaint && window.trainPaint(from[0] + (hx2 - from[0]) * k / steps, from[1] + (hy2 - from[1]) * k / steps, col);
+    hit = [hx2, hy2];
+    for (let k = 0; k < 5; k++) { const life = .13 + Math.random() * .08, j = eh * .12; puffs.push({ x: nx, y: ny, vx: (hx2 - nx + (Math.random() - .5) * j) / life, vy: (hy2 - ny + (Math.random() - .5) * j) / life, life, max: life, r: 2 + Math.random() * 2, col }); }
+    for (let k = 0; k < 2; k++) { const life = .2 + Math.random() * .2, q = Math.random() * 6.283, v = 20 + Math.random() * 70; puffs.push({ x: hx2, y: hy2, vx: Math.cos(q) * v, vy: Math.sin(q) * v - 14, life, max: life, r: 4 + Math.random() * 4, col }); }
+  };
+  const fog = dt => {
+    pen.setTransform(dpr, 0, 0, dpr, 0, 0); pen.clearRect(0, 0, innerWidth, innerHeight);
+    for (let k = puffs.length - 1; k >= 0; k--) {
+      const p = puffs[k]; p.life -= dt; if (p.life <= 0) { puffs.splice(k, 1); continue; }
+      p.x += p.vx * dt; p.y += p.vy * dt; const f = p.life / p.max;
+      pen.globalAlpha = .3 * f; pen.fillStyle = 'rgb(' + p.col + ')'; pen.beginPath(); pen.arc(p.x, p.y, p.r * (1 + 2.4 * (1 - f)), 0, 6.283); pen.fill();
+    }
+    pen.globalAlpha = 1;
+  };
+  const tick = now => {
+    const dt = Math.min(.04, (now - last) / 1000 || .016); last = now;
+    if (mode === 'held') {
+      const L = Math.hypot(NX, NY) * ew / 235, k = Math.min(1, dt * 26), h = dt / 2; Px += (tx - Px) * k; Py += (ty - Py) * k;
+      for (let n = 0; n < 2; n++) {                                                             // the weight swings on, falls, and is held to the hose's length
+        const ox = px, oy = py, keep = 1 - 1.4 * h; px += (px - qx) * keep; py += (py - qy) * keep + G * h * h; qx = ox; qy = oy;
+        const dx = px - Px, dy = py - Py, d = Math.hypot(dx, dy) || 1; px = Px + dx / d * L; py = Py + dy / d * L;
+      }
+      let da = Math.atan2(py - Py, px - Px) - REST - a; da -= Math.round(da / 6.2832) * 6.2832; a += da; w = da / dt;
+      vx = (px - qx) / h; vy = (py - qy) / h;
+      spray(dt);
+    } else if (mode === 'fall') {
+      vy += G * dt; px += vx * dt; py += vy * dt; a += w * dt;
+      if (px < Wh) { px = Wh; vx = Math.abs(vx) * .5; } else if (px > innerWidth - Wh) { px = innerWidth - Wh; vx = -Math.abs(vx) * .5; }
+      const e = reach();
+      if (py + e >= base) {
+        py = base - e;
+        if (vy > 0) {
+          if (vy < 230) { mode = 'roll'; t = 0; r0 = px; a0 = a; D = hx - px;                    // it has stopped bouncing: back it goes
+            aT = Math.round((Math.abs(D) < 26 ? a0 : a0 + D / (Lh * 1.2)) / 6.2832) * 6.2832; T = Math.max(.6, Math.min(2.6, Math.abs(D) / 360 + Math.abs(aT - a0) * .1)); }
+          else { vy = -vy * .4; vx *= .72; w = w * .4 + vx / Lh * .55 + (Math.random() - .5) * 3; }
+        }
+      }
+    } else if (mode === 'roll') {
+      t += dt; const u = Math.min(1, t / T), q = 1 - Math.pow(1 - u, 3);
+      px = r0 + D * q; a = a0 + (aT - a0) * q; py = base - reach();
+      if (u >= 1) { mode = 'rock'; t = 0; }
+    } else if (mode === 'rock') {                                                               // on its base again, rocking to a stop
+      t += dt; a = aT + .1 * Math.exp(-7 * t) * Math.sin(20 * t) * (D < 0 ? 1 : -1); px = hx; py = base - reach();
+      if (t > .7) { mode = 'home'; a = 0; look(); }
+    }
+    draw(); fog(dt);
+    if (mode === 'home' && !puffs.length) { going = false; pen.clearRect(0, 0, innerWidth, innerHeight); return; }
+    requestAnimationFrame(tick);
+  };
+  const go = () => { if (!going) { going = true; last = performance.now(); requestAnimationFrame(tick); } };
+  const move = e => { tx = e.clientX; ty = e.clientY; };
+  const drop = () => {
+    if (mode !== 'held') return; removeEventListener('pointermove', move); removeEventListener('pointerup', drop); removeEventListener('pointercancel', drop);
+    ext.classList.remove('held'); hit = null; place();
+    vx = Math.max(-1500, Math.min(1500, vx)); vy = Math.max(-1700, Math.min(1500, vy)); w = Math.max(-14, Math.min(14, w));
+    mode = 'fall';
+  };
+  ext.addEventListener('pointerdown', e => {
+    if (e.button) return; e.preventDefault(); try { ext.setPointerCapture(e.pointerId); } catch (_) {}
+    if (mode === 'home') { place(); col = PAINTS[paint++ % PAINTS.length]; ext.style.setProperty('--paint', 'rgb(' + col + ')'); }
+    const s = ew / 235, c = Math.cos(a), n = Math.sin(a); Px = px + (NX * c - NY * n) * s; Py = py + (NX * n + NY * c) * s; qx = px; qy = py;   // the nozzle, where it is now: it comes to the hand
+    mode = 'held'; touch = e.pointerType === 'touch'; ext.classList.add('held', 'used', 'on'); tx = e.clientX; ty = e.clientY; vx = vy = 0; hit = null;
+    addEventListener('pointermove', move); addEventListener('pointerup', drop); addEventListener('pointercancel', drop); go();
+  });
+  ext.addEventListener('dragstart', e => e.preventDefault());
+  let asked = false; const ask = () => { if (!asked) { asked = true; requestAnimationFrame(() => { asked = false; look(); }); } };
+  addEventListener('scroll', ask, { passive: true }); addEventListener('resize', fit); setInterval(look, 600);
+  ext.style.setProperty('--paint', 'rgb(' + col + ')'); fit();
 })();
 </script>
 </body>
