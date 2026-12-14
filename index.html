@@ -33,8 +33,11 @@ img, video { max-width: 100%; display: block; }
    horizon is half way up and the city shows over the roofs. */
 #train { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; overflow: hidden; z-index: 0; pointer-events: none; --h: 600px;
   background: linear-gradient(180deg, #1d1a3a 0%, #4a2f58 17%, #a4563f 35%, #e58f45 45%, #f7bd6a 49.7%, #141417 50%, #0d0d10 100%); }
-/* the city on the horizon behind the line: the tower, the bridge, the office towers at dusk (media/skyline.svg, tools/make_skyline.py) */
-#train .city { position: absolute; left: 56%; bottom: 50%; height: 30%; width: auto; max-width: none; transform: translateX(-50%); }
+/* the city on the horizon behind the line: his own silhouette picture, cut to black (media/skyline.webp, tools/make_skyline.py).
+   Its harbour and bridge are in its lower half, so it stands on the train's roofline, not down on the horizon behind the cars.
+   Wide screens: the towers and Opera House stand in the gap between the menu and the phone. Narrow ones: the whole city fits across. */
+#train .city { position: absolute; left: 56%; bottom: 59.5%; height: 23%; width: auto; max-width: none; transform: translateX(-40%); }
+@media (max-width: 899px) { #train .city { left: 50%; bottom: 61%; width: 116vw; height: auto; transform: translateX(-50%); } }
 #train .scene { position: absolute; inset: 0; perspective: 1200px; perspective-origin: 50% 50%; }
 #train .world { position: absolute; left: 50%; top: 36%; width: 0; height: 44%; transform-style: preserve-3d; transform: rotateY(-27deg); }
 #train .run { position: absolute; left: 0; top: 0; width: 0; height: 100%; transform-style: preserve-3d; }
@@ -176,7 +179,7 @@ footer .count:empty { display: none; }
 </head>
 <body>
 <div id="intro" aria-hidden="true"><canvas></canvas><img class="soon" src="media/hud/soon.webp" alt=""><div class="skip">Tap to skip</div></div>
-<div id="train" aria-hidden="true"><img class="city" src="media/skyline.svg" alt=""><div class="scene"><div class="world"><div class="run"></div><div class="floor"></div></div></div></div>
+<div id="train" aria-hidden="true"><img class="city" src="media/skyline.webp" alt=""><div class="scene"><div class="world"><div class="run"></div><div class="floor"></div></div></div></div>
 <main class="page">
   <div class="chip" aria-hidden="true"><span class="hudclock">5:02 PM</span></div>
   <div class="mid">
